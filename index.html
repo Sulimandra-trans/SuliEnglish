@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0d11">
+<title>SuliEnglish — личный тренажёр английского</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23aaa9ff'/%3E%3Cpath d='M21 11.500c-.6-1.400-2.200-2.200-4.600-2.200-2.700 0-4.400 1.100-4.400 2.700 0 3.600 9 1.600 9 6 0 1.700-1.700 2.800-4.600 2.800-2.400 0-4-.8-4.600-2.200' fill='none' stroke='%230d0d11' stroke-width='2.400' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   НАСТРОЙКИ ДИЗАЙНА — меняйте цвета и шрифты только здесь
+   ========================================================== */
+:root{
+  --bg:#0d0d11;          /* фон страницы */
+  --panel:#15151b;       /* карточки */
+  --panel2:#1c1c24;      /* вторичные поверхности */
+  --line:#2a2a34;        /* линии и рамки */
+  --text:#f3f3f6;        /* основной текст */
+  --muted:#9b9bab;       /* второстепенный текст */
+  --peach:#ffcb85;       /* главный акцент: активная вкладка, кнопки */
+  --peach-ink:#2b1c06;   /* текст на персиковом */
+  --lav:#aaa9ff;         /* второй акцент: уровень, ссылки, радар */
+  --good:#7fe0b0;        /* верный ответ */
+  --bad:#ff8f8f;         /* ошибка */
+  --font:'Onest','Segoe UI',system-ui,-apple-system,sans-serif;
+  --font-ipa:'Noto Sans','Segoe UI','DejaVu Sans',system-ui,sans-serif;
+  --r:22px;
+}
+/* ========================================================== */
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16px;line-height:1.5;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;background-image:radial-gradient(900px 420px at 80% -10%,rgba(170,169,255,.07),transparent 70%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+svg{display:block;flex:none}
+:focus-visible{outline:2px solid var(--peach);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+/* Шапка */
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.top-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:78px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:26px;letter-spacing:-.03em}
+.brand i{font-style:normal;color:var(--lav)}
+.tabs{display:flex;gap:6px;height:100%}
+.tab{position:relative;display:flex;align-items:center;gap:9px;padding:0 14px;border:0;background:none;color:var(--muted);font-weight:600;font-size:16px;height:100%;transition:color .15s}
+.tab:hover{color:var(--text)}
+.tab[aria-current="page"]{color:var(--peach)}
+.tab[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--peach);border-radius:2px}
+.prof-btn{justify-self:end;display:flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border:1px solid var(--line);border-radius:14px;font-weight:700;background:var(--panel)}
+.prof-btn:hover{border-color:var(--muted)}
+.prof-btn[aria-current="page"]{border-color:var(--peach)}
+.ava{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#c9c8ff,#8a88f0);color:#1b1a4a;font-weight:800;font-size:14px}
+.ava.big{width:92px;height:92px;font-size:38px}
+
+/* Общее */
+.view{padding:34px 0 80px}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;font-weight:800;letter-spacing:-.035em}
+h2{font-size:clamp(20px,2.6vw,26px);font-weight:800;letter-spacing:-.02em}
+h3{font-size:18px;font-weight:700}
+.lead{color:var(--muted);margin-top:6px}
+.lv{color:var(--lav)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:16px;transition:border-color .15s,transform .1s,filter .15s}
+.btn:hover{border-color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.btn.peach{background:var(--peach);border-color:var(--peach);color:var(--peach-ink)}
+.btn.peach:hover{filter:brightness(1.05)}
+.btn.sm{padding:9px 14px;font-size:14px;border-radius:12px}
+.btn.bad{color:var(--bad);border-color:rgba(255,143,143,.4)}
+.btn.wide{flex:1}
+.btn[disabled]{opacity:.45;cursor:default}
+.link{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--lav);font-weight:600;font-size:14.5px;padding:6px 0}
+.link:hover{text-decoration:underline}
+.icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:0;background:none;color:var(--muted)}
+.icon-btn:hover{color:var(--text)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{padding:11px 20px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700;font-size:15px;transition:all .15s}
+.chip:hover{border-color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--peach);border-color:var(--peach);color:var(--peach-ink)}
+.chip.sm{padding:7px 14px;font-size:13.5px;border-radius:12px}
+.sel{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-weight:600;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+.field{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.field:focus,.sel:focus{outline:none;border-color:var(--lav)}
+.field::placeholder{color:#656575}
+textarea.field{resize:vertical;min-height:90px}
+.meter{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--peach);border-radius:99px;transition:width .3s}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:7px;background:#2b2b3f;color:#bdbdf5}
+.badge.own{background:#3a2f1c;color:var(--peach)}
+.acc{border-top:1px solid var(--line)}
+.acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 4px;cursor:pointer;font-weight:700}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary.lav{color:var(--lav);font-size:15px;justify-content:flex-start;padding:16px 4px}
+.acc>summary.lav::before{content:"▸";font-size:12px}
+.acc[open]>summary.lav::before{content:"▾"}
+.acc>summary .chev{transition:transform .2s;color:var(--muted)}
+.acc[open]>summary .chev{transform:rotate(180deg)}
+.acc-body{padding:0 4px 22px;color:var(--muted);display:grid;gap:10px}
+.sec-title{margin:34px 0 8px}
+
+/* Главная */
+.grid-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:start}
+.lvl-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.info-pop{margin-top:10px;padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:14.5px}
+.radar-wrap{margin-top:8px;max-width:460px}
+.radar-wrap svg{width:100%;height:auto;overflow:visible}
+.scene-card{overflow:hidden;border-radius:var(--r);border:1px solid var(--line);background:var(--panel)}
+.scene-hero{position:relative;min-height:222px;padding:26px 28px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.scene-hero small{font-size:15px;color:#e6e6f0;max-width:24ch;line-height:1.35}
+.scene-hero .line{font-size:clamp(30px,4.4vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.scene-hero .bub{position:absolute;right:22px;top:18px;opacity:.9}
+.scene-body{padding:22px 28px 28px;background:var(--panel2)}
+.scene-q{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.scene-q h2{font-size:26px}
+.scene-q span{font-size:12.5px;color:var(--muted)}
+.scene-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.scene-opts.one{grid-template-columns:1fr}
+.opt{display:flex;align-items:center;justify-content:center;text-align:center;gap:10px;padding:16px 14px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-weight:700;font-size:17px;transition:border-color .15s,background .15s}
+.opt:hover:not([disabled]){border-color:var(--lav)}
+.opt.right{border-color:var(--good);background:rgba(127,224,176,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,143,143,.12)}
+.opt[disabled]{cursor:default}
+.explain{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--panel);border-left:3px solid var(--good);color:var(--muted);font-size:15px}
+.explain.bad{border-color:var(--bad)}
+.explain b{color:var(--text)}
+.rev-list{display:grid;gap:10px;padding:2px 0 6px}
+.rev{padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);color:var(--text)}
+.rev small{display:block;color:var(--muted);margin-top:4px;font-size:13.5px}
+.rev.ok{border-left:3px solid var(--good)}
+.rev.no{border-left:3px solid var(--bad)}
+.rev.skip{border-left:3px solid var(--muted)}
+.cta-card{padding:26px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:26px}
+
+/* План дня */
+.narrow{max-width:940px;margin:0 auto}
+.prog-head{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.prog-head b{color:var(--peach)}
+.mission{padding:20px 22px;display:grid;gap:12px;margin-top:14px}
+.m-head{display:flex;gap:14px;align-items:center}
+.m-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#2a2518;color:var(--peach);flex:none}
+.m-ico.done{background:#173126;color:var(--good)}
+.m-head h3{font-size:20px}
+.m-head small{color:var(--muted)}
+.tempo-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tempo{display:grid;gap:2px;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--panel2);text-align:left}
+.tempo b{font-size:20px}
+.tempo small{color:var(--muted)}
+.tempo[aria-pressed="true"]{border-color:var(--peach);background:#2a2518}
+.task{display:grid;grid-template-columns:28px 1fr auto;gap:14px;align-items:center;padding:16px 18px;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.chk{width:26px;height:26px;border-radius:9px;border:1.5px solid var(--muted);background:none;display:grid;place-items:center;color:transparent}
+.chk.on{background:var(--good);border-color:var(--good);color:#0d2a1c}
+.task h3{font-size:17px}
+.task p{color:var(--muted);font-size:14px}
+.task .side{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13.5px;white-space:nowrap}
+.task.done h3{text-decoration:line-through;color:var(--muted)}
+
+/* Навыки */
+.sk-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.sk-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:30px;padding:30px;margin-top:22px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:16px;padding:4px;background:var(--bg);margin:14px 0}
+.seg button{padding:11px 22px;border:0;border-radius:12px;background:none;color:var(--muted);font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--peach)}
+.sk-list{display:grid;gap:10px}
+.sk-line{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:8px 0;border-bottom:1px solid var(--line)}
+.sk-line b{color:var(--peach)}
+.legend{display:flex;gap:18px;justify-content:center;font-size:13.5px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.focus-card{display:flex;align-items:center;gap:20px;padding:22px 26px;margin-top:22px;flex-wrap:wrap;background:linear-gradient(120deg,#1f1d33,#1a1822)}
+.focus-card .grow{flex:1;min-width:220px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:30px}
+.tile{display:grid;gap:10px}
+.tile .art{height:190px;border-radius:22px;overflow:hidden;position:relative}
+.tile .art svg{width:100%;height:100%}
+.tile .tag{position:absolute;left:10px;top:10px;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:rgba(13,13,17,.78)}
+.tile .tag.in{top:auto;bottom:10px;background:#cfeedd;color:#14301f}
+.tile-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tile-title h3{font-size:21px}
+.pm{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;border:1px solid #2f4a39;background:#14221b;color:var(--good)}
+.pm.minus{border-color:#563030;background:#2a1717;color:var(--bad)}
+.tile p{color:var(--muted);font-size:14.5px}
+.tile .cnt{font-size:12.5px;color:var(--good)}
+.tile .cnt .meter{height:3px;width:110px;display:inline-block;vertical-align:middle;margin-left:8px}
+.tile-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile-btns .btn{padding:11px 8px;font-size:14px}
+.tile-btns .btn.fc{background:#2a2216;border-color:#4a3a20;color:var(--peach)}
+.prog-list{padding:12px 14px;border-radius:14px;background:var(--panel2);color:var(--muted);font-size:14px;display:grid;gap:6px}
+
+/* Словарь */
+.dict-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.dict-head .box{flex:none;width:150px}
+.dtabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-top:20px}
+.dtab{background:none;border:0;padding:16px 8px;color:var(--muted);font-weight:700;font-size:16px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.dtab[aria-selected="true"]{color:var(--peach);border-color:var(--peach)}
+.dtab b{margin-left:6px;color:var(--peach)}
+.dtab:not([aria-selected="true"]) b{color:var(--muted)}
+.search{position:relative;margin-top:18px}
+.search svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search .field{padding-left:46px}
+.dtools{display:grid;gap:14px;margin-top:16px}
+.lvl-chips{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.lvl-chips .chip{padding:11px 4px;text-align:center}
+.setrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.setrow .sel{flex:1;min-width:200px;max-width:340px}
+.setrow .grow{flex:1}
+.count-note{color:var(--muted);font-size:14px;padding:14px 0 4px}
+.row{display:grid;grid-template-columns:56px 1fr auto;gap:16px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.round{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#2a2a40;border:1px solid #3a3a55;color:#cfcfff;flex:none}
+.round:hover{border-color:var(--lav)}
+.round.sm{width:36px;height:36px}
+.round.big{width:84px;height:84px}
+.row-main{background:none;border:0;text-align:left;display:grid;gap:2px;min-width:0}
+.row-en{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:20px}
+.row-ru{color:var(--muted);font-size:16px}
+.row-side{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:14px}
+.row-side .chev{transition:transform .2s}
+.row.open .row-side .chev{transform:rotate(180deg)}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}
+.dots i.f{background:var(--peach)}
+.detail{grid-column:2/-1;display:none;gap:6px;padding-bottom:4px}
+.row.open .detail{display:grid}
+.ipa{font-family:var(--font-ipa);color:var(--muted)}
+.ex{font-size:16px}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.more{text-align:center;padding:22px 0}
+.empty{max-width:520px;margin:56px auto;text-align:center}
+.empty h2{margin-bottom:8px}
+.empty p{color:var(--muted)}
+
+/* Практика */
+.prac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;margin-top:26px;align-items:start}
+.shadow-card{overflow:hidden}
+.shadow-top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:30px;background:linear-gradient(135deg,#25223d,#1b1a2a)}
+.shadow-top h2{font-size:34px}
+.shadow-top p{color:#d5d5ea;margin:8px 0 18px;max-width:22ch}
+.cassette{width:200px;flex:none}
+.sh-item{display:grid;grid-template-columns:62px 1fr 46px;gap:16px;align-items:center;padding:14px 26px;border-top:1px solid var(--line)}
+.sh-ico{display:grid;place-items:center;width:62px;height:62px;border-radius:16px;font-weight:800;font-size:26px;color:#241d44}
+.sh-item h3{font-size:19px}
+.sh-item small{color:var(--muted)}
+.movies-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.movies-head h2{font-size:30px}
+.movie-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}
+.movie{display:grid;gap:10px;text-align:left;background:none;border:0;color:var(--text)}
+.poster{position:relative;aspect-ratio:2/3;border-radius:18px;overflow:hidden;display:flex;align-items:flex-end;padding:14px;font-weight:800;font-size:18px;line-height:1.1;letter-spacing:-.02em;color:#101018;border:1px solid var(--line)}
+.poster .lv-tag{position:absolute;left:10px;top:10px;font-size:12px;padding:4px 9px;border-radius:8px;background:rgba(13,13,17,.82);color:var(--text)}
+.movie span.t{font-weight:700;font-size:15px}
+.movie:hover .poster{border-color:var(--lav)}
+.trainer-card{display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap;padding:24px 26px;margin-top:26px;background:linear-gradient(120deg,#2a2518,#17161d)}
+.trainer-card .grow{flex:1;min-width:220px}
+
+/* Профиль */
+.prof-top{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.prof-id{display:flex;align-items:center;gap:26px}
+.prof-id h1{font-size:clamp(28px,4vw,42px);display:flex;align-items:center;gap:10px}
+.prof-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;margin-top:40px;align-items:start}
+.work-card{padding:24px 26px}
+.work-card .big{font-size:24px;font-weight:800;color:var(--peach)}
+.hist{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;border-top:1px solid var(--line);margin-top:18px;padding:20px 0 4px;text-align:left}
+.hist b{display:block;font-size:19px}
+.hist small{color:var(--muted)}
+.plist h2{margin-bottom:6px}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:22px 0;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;font-size:18px;font-weight:700}
+.prow .l{display:flex;align-items:center;gap:14px}
+.prow .l svg{color:var(--lav)}
+.prow .r{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500;font-size:16px}
+.sw{position:relative;width:52px;height:30px;border-radius:99px;background:#3a3a46;border:0;transition:background .15s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw[aria-checked="true"]{background:var(--peach)}
+.sw[aria-checked="true"]::after{transform:translateX(22px);background:var(--peach-ink)}
+.saved{margin-top:14px;color:var(--muted);font-size:14px}
+
+/* Модальные окна */
+dialog{margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:26px;padding:0;width:calc(100% - 24px);max-width:600px;max-height:calc(100dvh - 24px);overflow:auto}
+dialog.big{max-width:780px;height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(5,5,8,.76)}
+.dlg-in{position:relative;padding:28px}
+.x{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:12px;border:0;background:var(--panel2);color:var(--muted);font-size:22px;line-height:1;z-index:2}
+.x:hover{color:var(--text)}
+.dlg-in h2{margin-bottom:6px;padding-right:44px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.form label{display:grid;gap:6px;font-size:13.5px;color:var(--muted)}
+.form .full{grid-column:1/-1}
+.stack{display:grid;gap:14px;margin-top:16px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--muted)}
+.report{padding:14px 16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-size:15px}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;margin-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:12px;color:var(--muted)}
+.bars i{display:block;width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:var(--peach)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.kv span:first-child{color:var(--muted)}
+
+/* Тренажёр */
+.t-head{display:flex;align-items:center;gap:14px;margin:6px 44px 22px 0;color:var(--muted);font-size:14px}
+.t-head .meter{flex:1}
+.t-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.t-opts .opt{justify-content:flex-start;text-align:left}
+.t-opts .n{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--panel2);color:var(--muted);font-size:13px;flex:none}
+.q-prompt{text-align:center;color:var(--muted);font-size:15px}
+.q-main{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 26px;text-align:center}
+.word{font-size:clamp(34px,7vw,56px);font-weight:800;letter-spacing:-.03em;line-height:1.1;overflow-wrap:anywhere}
+.word.sm{font-size:24px;color:var(--muted);font-weight:700}
+.sentence{font-size:clamp(22px,4vw,30px);font-weight:700;line-height:1.3}
+.stage{max-width:560px;margin:0 auto;perspective:1400px}
+.flip{display:grid;min-height:340px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);cursor:pointer}
+.flip.is-flipped{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--panel2);border:1px solid var(--line);border-radius:24px;padding:50px 24px 28px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+.face.back{transform:rotateY(180deg);background:#20202c}
+.face .meta{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.hint{color:var(--muted);font-size:13.5px}
+.type-row{display:flex;gap:10px}
+.fb{margin-top:20px;padding:15px 18px;border-left:3px solid var(--good);background:var(--panel2);border-radius:0 14px 14px 0}
+.fb.bad{border-color:var(--bad)}
+.fb small{display:block;color:var(--muted);margin-top:5px;font-size:14px}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.score{font-size:clamp(54px,12vw,88px);font-weight:800;letter-spacing:-.04em;text-align:center}
+.score i{font-style:normal;color:var(--muted);font-size:.5em}
+.mist{max-width:520px;margin:20px auto 0}
+.mist div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mist span:last-child{color:var(--muted);text-align:right}
+.setup-g{display:grid;gap:8px;margin-top:18px}
+.setup-g>b{font-size:14px;color:var(--muted);font-weight:600}
+.sh-text{font-size:clamp(24px,4.4vw,34px);font-weight:800;line-height:1.2;letter-spacing:-.02em;text-align:center;margin:24px 0 8px}
+.turn{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:18px auto;max-width:380px}
+.turn i{display:block;height:100%;width:0;background:var(--lav)}
+.player{width:100%;border-radius:14px;margin-top:8px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:var(--panel2);border:1px solid var(--line);padding:11px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:80;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:960px){
+  .grid-2,.prac,.prof-grid,.sk-card{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .prof-grid{gap:30px}
+}
+@media (max-width:800px){
+  .wrap{padding:0 16px}
+  .top-in{height:64px;grid-template-columns:1fr auto}
+  .brand{font-size:22px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;height:auto;background:rgba(13,13,17,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:4px 6px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+  .tab{flex:1;flex-direction:column;gap:3px;font-size:11.5px;padding:8px 2px;height:auto}
+  .tab[aria-current="page"]::after{top:-5px;bottom:auto}
+  body{padding-bottom:78px}
+  .toast{bottom:96px}
+  .prof-btn span.t{display:none}
+  .prof-btn{padding:5px}
+  .view{padding-top:22px}
+  .scene-opts{grid-template-columns:1fr}
+  .tempo-row{grid-template-columns:1fr}
+  .lvl-chips{grid-template-columns:repeat(4,1fr)}
+  .task{grid-template-columns:28px 1fr}
+  .task .side{grid-column:2;flex-wrap:wrap}
+  .dict-head .box{width:96px}
+  .row{grid-template-columns:48px 1fr auto;gap:12px}
+  .round{width:46px;height:46px}
+  .row-side .tag{display:none}
+  .movie-grid{gap:10px}
+  .poster{font-size:14px;padding:10px}
+  .shadow-top{flex-direction:column;align-items:flex-start}
+  .cassette{width:150px}
+  .t-opts{grid-template-columns:1fr}
+  .form{grid-template-columns:1fr}
+  .type-row{flex-direction:column}
+  .tiles{grid-template-columns:1fr}
+  .dlg-in{padding:22px 18px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#/home" aria-label="SuliEnglish">
+      <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2l11.500 6.500v15L16 30 4.500 23.500v-15z" fill="#7d7cf0"/><path d="M20.500 12c-.6-1.300-2.100-2-4.300-2-2.500 0-4.100 1-4.100 2.500 0 3.400 8.400 1.500 8.400 5.600 0 1.600-1.600 2.600-4.300 2.600-2.200 0-3.700-.7-4.300-2" fill="none" stroke="#fff" stroke-width="2.300" stroke-linecap="round"/></svg>
+      <span>SuliEnglish<i>.</i></span>
+    </a>
+    <nav class="tabs" id="nav" aria-label="Разделы"></nav>
+    <a class="prof-btn" id="profBtn" href="#/profile"></a>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<dialog id="modal"><div class="dlg-in"><button class="x" data-act="mclose" aria-label="Закрыть">×</button><div id="modalBody"></div></div></dialog>
+<dialog id="trainer" class="big"><div class="dlg-in"><button class="x" data-act="tclose" aria-label="Закрыть">×</button><div id="trainerBody"></div></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:24px">Для работы тренажёра нужен включённый JavaScript.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ==========================================================
+   ★ СЮДА ВШИВАЕТСЯ СВОЙ БОЛЬШОЙ СЛОВАРЬ (10 000+ записей)
+   Вставь массив объектов между квадратными скобками.
+   Формат записи:
+   {"en":"word","ru":"перевод","level":"B1","theme":"Тема","ipa":"/wɜːd/","ex":"Example.","exRu":"Пример."}
+   Обязательны только en и ru. Уровни: A1, A2, B1, B2, C1, C2.
+   Дубли (одинаковые en+ru) отбрасываются автоматически.
+   ========================================================== */
+var USER_DICTIONARY=[
+];
+
+/* ==========================================================
+   ВСТРОЕННЫЙ НАБОР: [слово, перевод, транскрипция, уровень, тема, пример, перевод примера]
+   ========================================================== */
+var BASE=[
+ /* Быт */
+ ["kitchen","кухня","/ˈkɪtʃɪn/","A1","Быт","The kitchen is very small.","Кухня очень маленькая."],
+ ["bedroom","спальня","/ˈbedruːm/","A1","Быт","My bedroom is on the second floor.","Моя спальня на втором этаже."],
+ ["do the dishes","мыть посуду","","A2","Быт","I'll do the dishes after dinner.","Я помою посуду после ужина."],
+ ["laundry","стирка, бельё","/ˈlɔːndri/","A2","Быт","I do the laundry on Sundays.","Я стираю по воскресеньям."],
+ ["take out the trash","вынести мусор","","A2","Быт","Don't forget to take out the trash.","Не забудь вынести мусор."],
+ ["neighbour","сосед","/ˈneɪbər/","A2","Быт","My neighbour is very friendly.","Мой сосед очень дружелюбный."],
+ ["fix","чинить","/fɪks/","A2","Быт","Can you fix the light?","Ты можешь починить свет?"],
+ ["landlord","арендодатель","/ˈlændlɔːrd/","B1","Быт","The landlord is raising the rent.","Арендодатель поднимает плату."],
+ ["tidy up","прибраться","","B1","Быт","Let's tidy up before guests arrive.","Давай приберёмся до прихода гостей."],
+ ["make yourself at home","чувствуй себя как дома","","B1","Быт","Come in and make yourself at home.","Проходи и чувствуй себя как дома."],
+ ["leak","протечка, течь","/liːk/","B2","Быт","There's a leak under the sink.","Под раковиной протечка."],
+ ["chore","домашнее дело","/tʃɔːr/","B2","Быт","Cleaning is my least favourite chore.","Уборка — моё нелюбимое дело."],
+ ["declutter","расхламлять","/diːˈklʌtər/","C1","Быт","I decided to declutter my flat.","Я решил расхламить квартиру."],
+
+ /* Дорога */
+ ["ticket","билет","/ˈtɪkɪt/","A1","Дорога","One ticket, please.","Один билет, пожалуйста."],
+ ["station","вокзал, станция","/ˈsteɪʃn/","A1","Дорога","Where is the station?","Где вокзал?"],
+ ["turn left","повернуть налево","","A1","Дорога","Turn left at the corner.","Поверни налево на углу."],
+ ["get lost","заблудиться","","A2","Дорога","I got lost in the old town.","Я заблудился в старом городе."],
+ ["How far is it?","как далеко это?","","A2","Дорога","How far is it from here to the station?","Как далеко отсюда до вокзала?"],
+ ["boarding pass","посадочный талон","","A2","Дорога","Please show your boarding pass.","Покажите посадочный талон."],
+ ["luggage","багаж","/ˈlʌɡɪdʒ/","A2","Дорога","My luggage is too heavy.","Мой багаж слишком тяжёлый."],
+ ["delayed","задержанный (о рейсе)","/dɪˈleɪd/","A2","Дорога","Our flight is delayed by two hours.","Наш рейс задерживается на два часа."],
+ ["one-way ticket","билет в один конец","","A2","Дорога","One one-way ticket, please.","Один билет в один конец, пожалуйста."],
+ ["get off","выйти (из транспорта)","","A2","Дорога","I get off at the next stop.","Я выхожу на следующей остановке."],
+ ["passport control","паспортный контроль","","B1","Дорога","The queue at passport control was long.","Очередь на паспортном контроле была длинной."],
+ ["traffic jam","пробка","","B1","Дорога","We were stuck in a traffic jam.","Мы застряли в пробке."],
+ ["commute","ездить на работу","/kəˈmjuːt/","B2","Дорога","I commute for an hour every day.","Я езжу на работу час каждый день."],
+ ["detour","объезд","/ˈdiːtʊr/","B2","Дорога","We took a detour because of road works.","Мы поехали в объезд из-за ремонта дороги."],
+ ["layover","долгая пересадка","/ˈleɪoʊvər/","C1","Дорога","We have a six-hour layover in Dubai.","У нас шестичасовая пересадка в Дубае."],
+
+ /* Здоровье */
+ ["headache","головная боль","/ˈhedeɪk/","A1","Здоровье","I have a headache.","У меня болит голова."],
+ ["sore throat","боль в горле","","A2","Здоровье","I have a sore throat and a cough.","У меня болит горло и кашель."],
+ ["fever","температура, жар","/ˈfiːvər/","A2","Здоровье","She has a high fever.","У неё высокая температура."],
+ ["appointment","запись на приём","/əˈpɔɪntmənt/","A2","Здоровье","I have a doctor's appointment at noon.","У меня приём у врача в полдень."],
+ ["get better","поправиться","","A2","Здоровье","I hope you get better soon.","Надеюсь, ты скоро поправишься."],
+ ["prescription","рецепт (врача)","/prɪˈskrɪpʃn/","B1","Здоровье","You need a prescription for this medicine.","Для этого лекарства нужен рецепт."],
+ ["check-up","осмотр, профилактический приём","/ˈtʃek ʌp/","B1","Здоровье","I go for a check-up once a year.","Я хожу на осмотр раз в год."],
+ ["allergic to","аллергия на","/əˈlɜːrdʒɪk tuː/","B1","Здоровье","I'm allergic to nuts.","У меня аллергия на орехи."],
+ ["recover","выздоравливать","/rɪˈkʌvər/","B1","Здоровье","It took him a month to recover.","Ему понадобился месяц, чтобы выздороветь."],
+ ["feel under the weather","неважно себя чувствовать","","B2","Здоровье","I'm feeling a bit under the weather today.","Сегодня я неважно себя чувствую."],
+ ["sprain","растяжение","/spreɪn/","B2","Здоровье","She sprained her ankle while running.","Она растянула лодыжку на пробежке."],
+ ["side effects","побочные эффекты","","B2","Здоровье","Ask the doctor about side effects.","Спроси врача о побочных эффектах."],
+ ["well-being","благополучие, самочувствие","/ˌwel ˈbiːɪŋ/","C1","Здоровье","Sleep is vital for your well-being.","Сон жизненно важен для самочувствия."],
+
+ /* Кафе */
+ ["menu","меню","/ˈmenjuː/","A1","Кафе","Can I see the menu, please?","Можно посмотреть меню?"],
+ ["order","заказывать","/ˈɔːrdər/","A1","Кафе","Are you ready to order?","Вы готовы сделать заказ?"],
+ ["bill","счёт","/bɪl/","A2","Кафе","Can we have the bill, please?","Можно счёт, пожалуйста?"],
+ ["take away","на вынос","","A2","Кафе","Two coffees to take away, please.","Два кофе на вынос, пожалуйста."],
+ ["I'm good, thanks","нет, спасибо, мне хватает","","A2","Кафе","More coffee? — I'm good, thanks.","Ещё кофе? — Нет, спасибо, мне хватает."],
+ ["dessert","десерт","/dɪˈzɜːrt/","A2","Кафе","Shall we share a dessert?","Разделим десерт?"],
+ ["tip","чаевые","/tɪp/","A2","Кафе","Is the tip included?","Чаевые включены?"],
+ ["refill","добавка (напитка)","/ˈriːfɪl/","B1","Кафе","Can I get a refill?","Можно ещё порцию напитка?"],
+ ["split the bill","разделить счёт","","B1","Кафе","Let's split the bill.","Давайте разделим счёт."],
+ ["grab a bite","перекусить","","B1","Кафе","Let's grab a bite before the movie.","Давай перекусим перед фильмом."],
+ ["vegetarian","вегетарианский","/ˌvedʒəˈteriən/","B1","Кафе","Do you have any vegetarian dishes?","У вас есть вегетарианские блюда?"],
+ ["on the house","за счёт заведения","","B2","Кафе","The dessert is on the house.","Десерт за счёт заведения."],
+ ["This one's on me","угощаю","","B2","Кафе","Put your wallet away, this one's on me.","Убери кошелёк, угощаю."],
+
+ /* Культура и досуг */
+ ["hobby","хобби","/ˈhɑːbi/","A1","Культура и досуг","My hobby is photography.","Моё хобби — фотография."],
+ ["concert","концерт","/ˈkɑːnsərt/","A2","Культура и досуг","We went to a concert last night.","Вчера вечером мы ходили на концерт."],
+ ["subtitles","субтитры","/ˈsʌbtaɪtlz/","A2","Культура и досуг","I watch films with English subtitles.","Я смотрю фильмы с английскими субтитрами."],
+ ["live music","живая музыка","","A2","Культура и досуг","The bar has live music on Fridays.","По пятницам в баре живая музыка."],
+ ["exhibition","выставка","/ˌeksɪˈbɪʃn/","B1","Культура и досуг","The exhibition opens on Saturday.","Выставка открывается в субботу."],
+ ["trailer","трейлер","/ˈtreɪlər/","B1","Культура и досуг","Have you seen the new trailer?","Ты видел новый трейлер?"],
+ ["streaming","потоковый просмотр","/ˈstriːmɪŋ/","B1","Культура и досуг","I mostly use streaming services.","В основном я пользуюсь стриминговыми сервисами."],
+ ["sold out","распродано","","B1","Культура и досуг","The tickets are sold out.","Билеты распроданы."],
+ ["binge-watch","смотреть запоем","/ˈbɪndʒ wɑːtʃ/","B2","Культура и досуг","We binge-watched the whole series.","Мы посмотрели весь сериал запоем."],
+ ["It's a must-see","обязательно к просмотру","","B2","Культура и досуг","That museum is a must-see.","Этот музей обязательно стоит посетить."],
+ ["thought-provoking","заставляющий задуматься","/ˈθɔːt prəˌvoʊkɪŋ/","C1","Культура и досуг","It was a thought-provoking film.","Это был фильм, заставляющий задуматься."],
+ ["critically acclaimed","получивший признание критиков","","C1","Культура и досуг","Her debut novel was critically acclaimed.","Её дебютный роман признали критики."],
+
+ /* На слух */
+ ["What do you mean?","что ты имеешь в виду?","","A1","На слух","What do you mean by that?","Что ты имеешь в виду?"],
+ ["Could you say that again?","не могли бы вы повторить?","","A2","На слух","Sorry, could you say that again?","Извините, не могли бы вы повторить?"],
+ ["Could you speak more slowly?","говорите, пожалуйста, медленнее","","A2","На слух","Could you speak more slowly, please?","Говорите, пожалуйста, помедленнее."],
+ ["Sorry, I didn't catch that","извини, я не расслышал","","A2","На слух","Sorry, I didn't catch that.","Извини, я не расслышал."],
+ ["Would you mind repeating that?","вы не против повторить?","","B1","На слух","Would you mind repeating that?","Вы не против повторить это?"],
+ ["I beg your pardon?","прошу прощения? (переспросить)","","B1","На слух","I beg your pardon? I didn't hear you.","Прошу прощения? Я вас не услышал."],
+ ["gonna","собираюсь (going to)","/ˈɡʌnə/","B1","На слух","I'm gonna call her tonight.","Я собираюсь позвонить ей вечером."],
+ ["wanna","хочу (want to)","/ˈwɑːnə/","B1","На слух","Do you wanna come with us?","Хочешь пойти с нами?"],
+ ["kinda","вроде, типа (kind of)","/ˈkaɪndə/","B2","На слух","It's kinda cold today.","Сегодня как-то холодновато."],
+ ["Come again?","повтори-ка?","","B2","На слух","Come again? I missed the last part.","Повтори-ка? Я пропустил последнюю часть."],
+ ["I'm all ears","я весь внимание","","B2","На слух","Go on, I'm all ears.","Продолжай, я весь внимание."],
+ ["It's on the tip of my tongue","вертится на языке","","B2","На слух","Her name is on the tip of my tongue.","Её имя вертится у меня на языке."],
+ ["Loud and clear","слышу чётко","","B2","На слух","I hear you loud and clear.","Слышу тебя чётко."],
+
+ /* Общение */
+ ["How's it going?","как дела?","","A1","Общение","Hey! How's it going?","Привет! Как дела?"],
+ ["Nice to meet you","приятно познакомиться","","A1","Общение","Nice to meet you, Anna.","Приятно познакомиться, Анна."],
+ ["What's up?","что нового?","","A1","Общение","Hi, Tom! What's up?","Привет, Том! Что нового?"],
+ ["to be honest","честно говоря","","A2","Общение","To be honest, I didn't like the movie.","Честно говоря, фильм мне не понравился."],
+ ["make sense","иметь смысл","","A2","Общение","That doesn't make sense to me.","Для меня в этом нет смысла."],
+ ["keep in touch","поддерживать связь","","A2","Общение","Let's keep in touch after you move.","Давай поддерживать связь после твоего переезда."],
+ ["No worries","не переживай","/noʊ ˈwɜːriz/","A2","Общение","Sorry I'm late! — No worries.","Извини за опоздание! — Не переживай."],
+ ["Hold on","подожди секунду","","B1","Общение","Hold on, I'll check my phone.","Подожди секунду, я проверю телефон."],
+ ["get along","ладить","","B1","Общение","I get along well with my colleagues.","Я хорошо лажу с коллегами."],
+ ["figure out","разобраться, понять","/ˈfɪɡjər aʊt/","B1","Общение","I can't figure out how this app works.","Не могу разобраться, как работает приложение."],
+ ["long time no see","давно не виделись","","B1","Общение","Long time no see! How have you been?","Давно не виделись! Как ты?"],
+ ["small talk","светская беседа","","B1","Общение","I'm not good at small talk.","Я не умею вести светские беседы."],
+ ["Fair enough","ладно, справедливо","","B2","Общение","You want to leave early? Fair enough.","Хочешь уйти пораньше? Ладно, справедливо."],
+ ["I couldn't agree more","полностью согласен","","B2","Общение","I couldn't agree more with you.","Я полностью с тобой согласен."],
+ ["beat around the bush","ходить вокруг да около","","C1","Общение","Stop beating around the bush and tell me.","Хватит ходить вокруг да около, говори."],
+ ["nonchalant","невозмутимый, беспечный","/ˌnɑːnʃəˈlɑːnt/","C2","Общение","He answered in a nonchalant way.","Он ответил с невозмутимым видом."],
+
+ /* Планы */
+ ["weekend","выходные","/ˈwiːkend/","A1","Планы","What are you doing this weekend?","Что ты делаешь на этих выходных?"],
+ ["make plans","строить планы","","A2","Планы","Let's make plans for Saturday.","Давай составим планы на субботу."],
+ ["Are you free on Friday?","ты свободен в пятницу?","","A2","Планы","Are you free on Friday evening?","Ты свободен в пятницу вечером?"],
+ ["cancel","отменять","/ˈkænsl/","A2","Планы","I have to cancel our dinner.","Мне придётся отменить наш ужин."],
+ ["see you then","тогда до встречи","","A2","Планы","Friday at seven? See you then!","В пятницу в семь? Тогда до встречи!"],
+ ["hang out","проводить время вместе","/hæŋ aʊt/","B1","Планы","We usually hang out after work.","Мы обычно проводим время вместе после работы."],
+ ["catch up","пообщаться, узнать новости","/kætʃ ʌp/","B1","Планы","Let's catch up over coffee.","Давай пообщаемся за кофе."],
+ ["reschedule","перенести на другое время","/ˌriːˈskedʒuːl/","B1","Планы","Can we reschedule for next week?","Можем перенести на следующую неделю?"],
+ ["take a rain check","перенести на другой раз","","B2","Планы","Can I take a rain check? I'm tired.","Можно в другой раз? Я устал."],
+ ["I'm up for it","я за","","B2","Планы","A hike on Sunday? I'm up for it!","Поход в воскресенье? Я за!"],
+ ["count me in","считай, что я с вами","","B2","Планы","Going to the cinema? Count me in.","Идёте в кино? Считайте, что я с вами."],
+ ["postpone","отложить","/poʊstˈpoʊn/","B2","Планы","They postponed the meeting until Monday.","Они отложили встречу до понедельника."],
+ ["at short notice","в последний момент","","C1","Планы","I can't come at such short notice.","Я не смогу прийти так внезапно."],
+ ["tentative","предварительный","/ˈtentətɪv/","C1","Планы","We made a tentative plan for May.","Мы составили предварительный план на май."],
+
+ /* Повседневные выражения */
+ ["by the way","кстати","","A2","Повседневные выражения","By the way, did you call him?","Кстати, ты ему позвонил?"],
+ ["right away","немедленно","","A2","Повседневные выражения","I'll do it right away.","Я сделаю это немедленно."],
+ ["Take your time","не торопись","","A2","Повседневные выражения","Take your time, there's no rush.","Не торопись, спешить некуда."],
+ ["I'm on my way","я уже еду","","A2","Повседневные выражения","I'm on my way, see you soon.","Я уже еду, скоро увидимся."],
+ ["It depends","это зависит от обстоятельств","","A2","Повседневные выражения","Will you come? — It depends.","Ты придёшь? — Зависит от обстоятельств."],
+ ["just in case","на всякий случай","","B1","Повседневные выражения","Take an umbrella, just in case.","Возьми зонт на всякий случай."],
+ ["no big deal","ничего страшного","","B1","Повседневные выражения","Don't worry, it's no big deal.","Не переживай, ничего страшного."],
+ ["It's up to you","решать тебе","","B1","Повседневные выражения","Pizza or pasta? It's up to you.","Пицца или паста? Решать тебе."],
+ ["give it a try","попробовать","","B1","Повседневные выражения","Why not give it a try?","Почему бы не попробовать?"],
+ ["keep an eye on","присматривать за","","B2","Повседневные выражения","Can you keep an eye on my bag?","Присмотришь за моей сумкой?"],
+ ["You've got a point","в этом что-то есть","","B2","Повседневные выражения","Hmm, you've got a point there.","Хм, в этом что-то есть."],
+ ["out of the blue","внезапно, как гром среди ясного неба","","C1","Повседневные выражения","She called me out of the blue.","Она позвонила мне совершенно неожиданно."],
+ ["serendipity","счастливая случайность","/ˌserənˈdɪpəti/","C2","Повседневные выражения","Meeting you was pure serendipity.","Встреча с тобой — чистая удача."],
+ ["once in a blue moon","очень редко","","C2","Повседневные выражения","We see each other once in a blue moon.","Мы видимся раз в сто лет."],
+
+ /* Покупки и деньги */
+ ["expensive","дорогой","/ɪkˈspensɪv/","A1","Покупки и деньги","This bag is too expensive.","Эта сумка слишком дорогая."],
+ ["cash","наличные","/kæʃ/","A1","Покупки и деньги","Do you accept cash?","Вы принимаете наличные?"],
+ ["cheap","дешёвый","/tʃiːp/","A2","Покупки и деньги","This café is cheap and cozy.","Это кафе недорогое и уютное."],
+ ["receipt","чек","/rɪˈsiːt/","A2","Покупки и деньги","Keep the receipt in case you return it.","Сохрани чек на случай возврата."],
+ ["on sale","со скидкой","","A2","Покупки и деньги","These shoes are on sale today.","Эти туфли сегодня со скидкой."],
+ ["discount","скидка","/ˈdɪskaʊnt/","A2","Покупки и деньги","Is there a student discount?","Есть студенческая скидка?"],
+ ["refund","возврат денег","/ˈriːfʌnd/","B1","Покупки и деньги","I'd like a refund, please.","Я хотел бы вернуть деньги."],
+ ["afford","позволить себе","/əˈfɔːrd/","B1","Покупки и деньги","I can't afford a new phone.","Я не могу позволить себе новый телефон."],
+ ["budget","бюджет","/ˈbʌdʒɪt/","B1","Покупки и деньги","We're on a tight budget this month.","В этом месяце у нас жёсткий бюджет."],
+ ["worth it","того стоит","","B1","Покупки и деньги","It's expensive, but it's worth it.","Это дорого, но оно того стоит."],
+ ["save up","копить","","B1","Покупки и деньги","I'm saving up for a laptop.","Я коплю на ноутбук."],
+ ["cost a fortune","стоить целое состояние","","B1","Покупки и деньги","That jacket costs a fortune.","Эта куртка стоит целое состояние."],
+ ["bargain","выгодная покупка","/ˈbɑːrɡən/","B2","Покупки и деньги","At that price, it's a bargain.","По такой цене это выгодная покупка."],
+ ["exchange rate","курс обмена","","B2","Покупки и деньги","What's the exchange rate today?","Какой сегодня курс обмена?"],
+ ["rip-off","грабёж, обдираловка","/ˈrɪp ɔːf/","C1","Покупки и деньги","Ten dollars for water? That's a rip-off.","Десять долларов за воду? Это грабёж."],
+ ["splurge","шиковать, потратиться","/splɜːrdʒ/","C1","Покупки и деньги","I decided to splurge on a nice dinner.","Я решил потратиться на хороший ужин."],
+
+ /* Природа */
+ ["mountain","гора","/ˈmaʊntn/","A1","Природа","We climbed a high mountain.","Мы поднялись на высокую гору."],
+ ["river","река","/ˈrɪvər/","A1","Природа","The river is very wide here.","Здесь река очень широкая."],
+ ["sunny","солнечный","/ˈsʌni/","A1","Природа","It's a sunny day today.","Сегодня солнечный день."],
+ ["forest","лес","/ˈfɔːrɪst/","A2","Природа","We walked through the forest.","Мы шли через лес."],
+ ["hiking","пеший туризм","/ˈhaɪkɪŋ/","B1","Природа","Hiking is my favourite weekend activity.","Походы — моё любимое занятие на выходных."],
+ ["pollution","загрязнение","/pəˈluːʃn/","B1","Природа","Air pollution is a big problem.","Загрязнение воздуха — большая проблема."],
+ ["thunderstorm","гроза","/ˈθʌndərstɔːrm/","B1","Природа","A thunderstorm is coming.","Надвигается гроза."],
+ ["breeze","лёгкий ветерок","/briːz/","B2","Природа","A cool breeze came from the sea.","С моря дул прохладный ветерок."],
+ ["wildlife","дикая природа","/ˈwaɪldlaɪf/","B2","Природа","The park is full of wildlife.","В парке много диких животных."],
+ ["drought","засуха","/draʊt/","C1","Природа","The region suffers from a severe drought.","Регион страдает от сильной засухи."],
+ ["sustainable","экологичный, устойчивый","/səˈsteɪnəbl/","C1","Природа","We need more sustainable energy.","Нам нужно больше устойчивой энергетики."],
+ ["ecosystem","экосистема","/ˈiːkoʊsɪstəm/","C1","Природа","Bees are vital for the ecosystem.","Пчёлы жизненно важны для экосистемы."],
+ ["ephemeral","недолговечный","/ɪˈfemərəl/","C2","Природа","The beauty of cherry blossoms is ephemeral.","Красота цветущей сакуры недолговечна."],
+ ["bask","греться (на солнце)","/bæsk/","C2","Природа","Lizards bask on the warm rocks.","Ящерицы греются на тёплых камнях."],
+
+ /* Работа и учёба */
+ ["deadline","крайний срок","/ˈdedlaɪn/","A2","Работа и учёба","The deadline is next Friday.","Крайний срок — следующая пятница."],
+ ["meeting","встреча, совещание","/ˈmiːtɪŋ/","A2","Работа и учёба","I have a meeting at ten o'clock.","У меня встреча в десять часов."],
+ ["schedule","расписание, график","/ˈskedʒuːl/","A2","Работа и учёба","My schedule is full this week.","Моё расписание на этой неделе забито."],
+ ["take notes","делать заметки","","A2","Работа и учёба","I always take notes during lectures.","Я всегда делаю заметки на лекциях."],
+ ["apply for","подавать заявку на","","A2","Работа и учёба","I want to apply for this job.","Я хочу подать заявку на эту работу."],
+ ["improve","улучшать","/ɪmˈpruːv/","A2","Работа и учёба","I want to improve my English.","Я хочу улучшить английский."],
+ ["colleague","коллега","/ˈkɑːliːɡ/","B1","Работа и учёба","My colleague helped me a lot.","Мой коллега мне очень помог."],
+ ["get back to","вернуться с ответом","","B1","Работа и учёба","I'll get back to you tomorrow.","Я вернусь к тебе с ответом завтра."],
+ ["hand in","сдать (работу)","","B1","Работа и учёба","Please hand in your essays on Monday.","Сдайте эссе в понедельник."],
+ ["be in charge of","отвечать за","","B1","Работа и учёба","She is in charge of the design team.","Она отвечает за команду дизайнеров."],
+ ["work overtime","работать сверхурочно","","B1","Работа и учёба","I had to work overtime yesterday.","Вчера мне пришлось работать сверхурочно."],
+ ["on the same page","быть на одной волне","","B1","Работа и учёба","Let's make sure we're on the same page.","Убедимся, что мы понимаем одинаково."],
+ ["look forward to","с нетерпением ждать","","B1","Работа и учёба","I look forward to meeting you.","Я с нетерпением жду встречи с тобой."],
+ ["workload","объём работы, нагрузка","/ˈwɜːrkloʊd/","B2","Работа и учёба","My workload has doubled recently.","Моя нагрузка недавно выросла вдвое."],
+ ["prioritise","расставлять приоритеты","/praɪˈɔːrətaɪz/","B2","Работа и учёба","You need to prioritise your tasks.","Нужно расставить приоритеты в задачах."],
+ ["burn out","выгореть","","B2","Работа и учёба","He burned out after years of overwork.","Он выгорел после лет переработок."],
+ ["touch base","связаться, свериться","","C1","Работа и учёба","Let's touch base on Monday.","Давай свяжемся в понедельник."],
+ ["stakeholder","заинтересованная сторона","/ˈsteɪkhoʊldər/","C1","Работа и учёба","We must inform all stakeholders.","Мы должны проинформировать все заинтересованные стороны."],
+ ["streamline","оптимизировать, упрощать","/ˈstriːmlaɪn/","C2","Работа и учёба","We aim to streamline the whole process.","Мы стремимся упростить весь процесс."],
+ ["ostensibly","якобы, на первый взгляд","/ɑːˈstensɪbli/","C2","Работа и учёба","He was ostensibly there to help.","Он якобы пришёл помочь."]
+];
+
+/* Сцены для «живого диалога» на главной: [контекст, реплика, вопрос, варианты, верный, объяснение, уровень] */
+var SCENES=[
+ ["Бариста предлагает ещё кофе. Гость отвечает…","I'm good, thanks.","Наливать или нет?",["Налить ещё","Оставить как есть"],1,"I'm good, thanks — вежливый отказ: «мне хватает».","A2 → B1"],
+ ["Подруга зовёт на ужин, а у тебя нет сил.","Can I take a rain check?","Что ты предлагаешь?",["Отказаться навсегда","Перенести на другой раз"],1,"Take a rain check — вежливо перенести встречу на потом.","B1 → B2"],
+ ["Друг объясняет, почему уходит раньше.","Fair enough.","Что он имеет в виду?",["Понимаю твои доводы","Мне это не нравится"],0,"Fair enough — «ладно, справедливо»: принимаешь довод собеседника.","B1 → B2"],
+ ["На стойке регистрации в аэропорту.","Your flight is delayed.","Что случилось с рейсом?",["Рейс отменили","Рейс вылетит позже"],1,"Delayed — задержан. Рейс будет, но позже.","A2 → B1"],
+ ["В кафе, ты допил напиток.","Could I get a refill?","Что ты просишь?",["Добавку напитка","Счёт"],0,"Refill — добавка напитка в ту же чашку.","A2 → B1"],
+ ["Сосед приглашает тебя в гости.","Make yourself at home.","Как это понять?",["Чувствуй себя как дома","Тебе пора уходить"],0,"Make yourself at home — радушное «располагайся».","A2 → B1"],
+ ["Начальник заканчивает совещание.","Let's touch base on Monday.","Что он предлагает?",["Встретиться на базе","Свериться в понедельник"],1,"Touch base — коротко связаться и сверить новости.","B2 → C1"],
+ ["Подруга зовёт в поход на выходных.","I'm up for it!","Что она ответила?",["Согласна","Против"],0,"I'm up for it — «я за», готова участвовать.","B1 → B2"],
+ ["Продавец показывает кроссовки.","It's on sale until Sunday.","Что это значит?",["Скидка до воскресенья","Магазин закрыт в воскресенье"],0,"On sale — со скидкой.","A1 → A2"],
+ ["Ты извиняешься за опоздание.","No worries, take your time.","Как реагирует друг?",["Торопит тебя","Не торопит"],1,"No worries — «не переживай»; take your time — «не спеши».","A2 → B1"],
+ ["Коллега обещает ответить по проекту.","I'll get back to you by noon.","Что он сделает?",["Ответит до полудня","Придёт в полдень"],0,"Get back to — вернуться к вопросу с ответом.","B1 → B2"],
+ ["Гид рассказывает о музее.","It's a must-see.","Что он советует?",["Обязательно посетить","Не фотографировать"],0,"Must-see — то, что обязательно нужно увидеть.","B1 → B2"]
+];
+
+/* Квиз для определения навыков: s — навык, w — слово из набора (для разбора), why — объяснение */
+var PLACE=[
+ {s:'vocab',q:'Что значит «luggage»?',opts:['багаж','билет','паспорт','посадка'],a:0,w:'luggage',why:'luggage — багаж: всё, что ты берёшь в поездку.'},
+ {s:'listening',say:"I'll get back to you tomorrow.",q:'Послушай фразу. Что сделает говорящий?',opts:['Ответит завтра','Придёт сегодня','Откажется'],a:0,w:'get back to',why:'get back to — вернуться к вопросу с ответом.'},
+ {s:'live',q:'Бариста: «More coffee?» Гость: «I\'m good, thanks.» Что это значит?',opts:['Гость согласен','Гость вежливо отказывается'],a:1,w:"I'm good, thanks",why:'I\'m good, thanks — вежливый отказ: «мне хватает».'},
+ {s:'grammar',q:'She ___ to work every day.',opts:['go','goes','going'],a:1,w:null,why:'С she/he/it в Present Simple к глаголу добавляется -s.'},
+ {s:'pron',q:'Какое слово читается /ˈdedlaɪn/?',opts:['deadline','daylight','dead line is'],a:0,w:'deadline',why:'deadline — [ˈdedlaɪn], ударение на первый слог.'},
+ {s:'speech',q:'Как вежливо попросить повторить?',opts:['What you say?','Could you say that again?','Repeat now.'],a:1,w:'Could you say that again?',why:'Could you… — вежливая форма просьбы.'}
+];
+
+/* Грамматика: [предложение, варианты, верный, объяснение] */
+var GRAMMAR=[
+ ["She ___ to work every day.",["go","goes","going"],1,"He/she/it в Present Simple + -s."],
+ ["I ___ a film when you called.",["watched","was watching","am watching"],1,"Длительное действие в прошлом — Past Continuous."],
+ ["If it rains, we ___ at home.",["will stay","would stay","stayed"],0,"Первое условное: if + Present, will + глагол."],
+ ["He has lived here ___ 2015.",["for","since","from"],1,"since — с момента, for — в течение периода."],
+ ["They ___ arrived yet.",["didn't","haven't","aren't"],1,"yet с Present Perfect: haven't arrived."],
+ ["I'm looking forward ___ you.",["to see","to seeing","seeing"],1,"look forward to + герундий."],
+ ["There ___ some milk in the fridge.",["is","are","have"],0,"milk — неисчисляемое: there is."],
+ ["I'd rather ___ at home tonight.",["to stay","staying","stay"],2,"would rather + инфинитив без to."],
+ ["She asked me where ___.",["did I live","I lived","do I live"],1,"В косвенном вопросе прямой порядок слов."],
+ ["By next year, I ___ my degree.",["will finish","will have finished","finish"],1,"Future Perfect: к моменту в будущем действие завершено."],
+ ["You ___ smoke here. It's forbidden.",["mustn't","don't have to","needn't"],0,"mustn't — запрещено."],
+ ["I wish I ___ more time.",["have","had","will have"],1,"wish + Past Simple: сожаление о настоящем."],
+ ["The book ___ by millions.",["has read","has been read","is reading"],1,"Present Perfect Passive."],
+ ["He is ___ than his brother.",["tall","taller","tallest"],1,"Сравнительная степень: taller than."],
+ ["We didn't have ___ money.",["much","many","a lot"],0,"money неисчисляемое; в отрицании — much."],
+ ["I ___ him since school.",["know","knew","have known"],2,"since + Present Perfect."]
+];
+
+/* Shadowing: [id, название, уровень, цвет, фразы [[en,ru],…]] */
+var SHADOW=[
+ ["sh1","Hold the Phone!","A1","#b9b7ff",[["Hold on, please.","Подожди, пожалуйста."],["Who is calling?","Кто звонит?"],["I can't hear you.","Я тебя не слышу."]]],
+ ["sh2","Call Me Back","A1","#f4a98a",[["I'm busy right now.","Я сейчас занят."],["Can I call you back?","Можно перезвонить?"],["Call me after six.","Позвони после шести."],["Talk to you later.","Поговорим позже."]]],
+ ["sh3","Starting a Business","A1","#b9b7ff",[["I want to start a small business.","Я хочу открыть небольшой бизнес."],["We sell coffee and cakes.","Мы продаём кофе и пирожные."],["I need a good name.","Мне нужно хорошее название."],["Our customers like the shop.","Нашим клиентам нравится магазин."]]],
+ ["sh4","At the Café","A2","#ffcb85",[["Could I have a latte, please?","Можно латте, пожалуйста?"],["Is there any sugar on the table?","На столе есть сахар?"],["Do you take cards or only cash?","Вы принимаете карты или только наличные?"],["Can we have the bill, please?","Можно счёт, пожалуйста?"]]],
+ ["sh5","Lost in the City","A2","#8fd8c3",[["Excuse me, how do I get to the station?","Простите, как пройти к вокзалу?"],["Is it far from here?","Это далеко отсюда?"],["Turn right at the traffic lights.","Поверните направо у светофора."],["Thank you so much for your help.","Большое спасибо за помощь."]]],
+ ["sh6","Job Interview","B1","#b9b7ff",[["Thank you for inviting me today.","Спасибо, что пригласили меня сегодня."],["I have three years of experience in design.","У меня три года опыта в дизайне."],["I work well under pressure.","Я хорошо работаю под давлением."],["When can I expect to hear from you?","Когда мне ждать вашего ответа?"]]],
+ ["sh7","Making Plans","B1","#f4a98a",[["Are you free on Saturday afternoon?","Ты свободен в субботу днём?"],["I'd love to, but I already have plans.","Хотел бы, но у меня уже есть планы."],["How about we meet at seven?","Как насчёт встречи в семь?"],["Let me check my schedule and get back to you.","Дай проверю расписание и отвечу."]]],
+ ["sh8","Travel Troubles","B2","#ffcb85",[["I'm afraid my luggage hasn't arrived.","Боюсь, мой багаж не прибыл."],["Could you check whether the flight has been rescheduled?","Вы не проверите, не перенесли ли рейс?"],["I'd like to file a complaint, please.","Я бы хотел подать жалобу."],["Is there any way to get a refund?","Есть ли способ вернуть деньги?"]]]
+];
+
+/* Кино по уровню: [id, название, уровень, цвет, [три реплики для слуха по теме фильма]] */
+var MOVIES=[
+ ["m1","Белоснежка и семь гномов","A1","#f3e2b8",["The little house is in the forest.","Please sit down and eat some soup.","We are very happy today."]],
+ ["m2","ВАЛЛ-И","A1","#9cc3e6",["The robot is alone on Earth.","He finds a small green plant.","Look, it is a new friend."]],
+ ["m3","Бэмби","A1","#a9d9a0",["The baby deer walks in the snow.","Mother, I can see a bird.","Spring is here again."]],
+ ["m4","Король Лев","A2","#f5b66e",["A young lion wants to be king.","Remember where you come from.","The sun rises over the hills."]],
+ ["m5","Тачки","A2","#ef8f86",["The race starts in five minutes.","My friend can fix any engine.","We should drive slowly in this town."]],
+ ["m6","Вверх","A2","#8ec9e8",["The old man wants a new adventure.","He ties many balloons to his house.","They are flying to South America."]],
+ ["m7","Шрек","B1","#a8d57e",["Nobody wants to live next to a swamp.","She is not the princess you expected.","Sometimes people are not what they seem."]],
+ ["m8","Гарри Поттер и философский камень","B1","#c3a6ec",["I didn't know that I was a wizard.","You should catch the train before it leaves.","The headmaster has a surprise for us."]],
+ ["m9","Один дома","B1","#f08d8d",["My parents left without me, and I'm on my own.","Two strangers are trying to break into the house.","I have to protect the house by myself."]],
+ ["m10","Начало","B2","#8fb0d9",["If you could enter someone's dream, what would you change?","We have to plant an idea so deep that he believes it is his own.","Time moves differently when you are asleep."]],
+ ["m11","Социальная сеть","B2","#9fd1c4",["It started as a project in a dorm room.","Success attracts attention, and not always the friendly kind.","He never expected the site to grow so fast."]],
+ ["m12","Паразиты","B2","#d9c98f",["The family pretends to have professional qualifications.","Money can't buy everything, but it makes life easier.","The rain showed how different their lives were."]],
+ ["m13","Король говорит","C1","#c9b5a0",["He struggles to speak confidently in front of an audience.","The therapist's methods were unconventional, yet effective.","The nation needed a leader who could reassure them."]],
+ ["m14","Игра в имитацию","C1","#a7b8d6",["The mathematician devoted himself to breaking an unbreakable code.","Their achievement remained classified for decades.","Society was reluctant to acknowledge his contribution."]],
+ ["m15","Ла-Ла Ленд","C1","#f2b3d0",["She keeps auditioning despite repeated rejection.","Pursuing a dream sometimes requires painful compromises.","They had to choose between love and ambition."]],
+ ["m16","Гордость и предубеждение","C2","#d8c3a3",["Her initial prejudice gradually gave way to admiration.","He was reputed to be arrogant, though he was merely reserved.","Society expected a woman of her standing to marry advantageously."]],
+ ["m17","Крёстный отец","C2","#b39a7e",["Loyalty to the family outweighed every other consideration.","He was reluctantly drawn into the family's clandestine affairs.","Power, once acquired, is seldom relinquished voluntarily."]],
+ ["m18","Пролетая над гнездом кукушки","C2","#9db7b0",["The institution's regimen stifled any semblance of individuality.","His defiance unsettled the entire ward.","Compliance was enforced under the guise of treatment."]]
+];
+
+var SKILLS=[
+ {k:'vocab',n:'Словарь',t:'Словарный запас',d:'Вспоминай нужные слова без долгих пауз.',bg:'#7bb5a8',prog:['Карточки и интервальное повторение','Выбор перевода и ввод слова','Наборы по темам и уровням A1–C2']},
+ {k:'listening',n:'Слух',t:'Кино без субтитров',d:'Улавливай на слух даже быстрые реплики героев.',bg:'#5f9fb5',prog:['Аудирование в тренажёре слов','Кино по уровню: диктант реплик','Фразы переспроса из набора «На слух»']},
+ {k:'live',n:'Живой язык',t:'Живой английский',d:'Понимай намёки и шутки в обычном разговоре.',bg:'#f6b26b',prog:['Сцены дня на главной странице','Идиомы и разговорные выражения','Наборы «Общение» и «Повседневные выражения»']},
+ {k:'grammar',n:'Грамматика',t:'Грамматика без дыр',d:'Выбирай нужное время прямо в разговоре.',bg:'#f2a198',prog:['Тренировка «Грамматика»: выбор формы','Объяснение после каждого ответа','Короткие подходы по 10–100 заданий']},
+ {k:'pron',n:'Произношение',t:'Произношение',d:'Произноси слова чётко и попадай в ритм фразы.',bg:'#a8a0ee',prog:['Shadowing: слушай и повторяй вслух','Медленный и обычный темп речи','Транскрипция в карточках слов']},
+ {k:'speech',n:'Речь',t:'Говорю без пауз',d:'Поддерживай разговор, даже если планы меняются.',bg:'#e8c065',prog:['Готовые фразы для реальных ситуаций','Окно «твоя очередь» после каждой фразы','Переспрос и вежливые формулы']}
+];
+var DEF_BASE={vocab:6,listening:10,live:19,grammar:10,pron:10,speech:10};
+var LEVELS=['A1','A2','B1','B2','C1','C2'];
+var INTERVALS=[0,1,3,7,14,30];
+var KEY='suli-english-v2';
+var EX_CACHE_KEY='suli-ex-cache';
+
+/* ==========================================================
+   ★ НАСТРОЙКИ ПРОГНОЗА И УРОВНЕЙ — крути коэффициенты здесь
+   ========================================================== */
+/* Пороги уровня по среднему значению шести навыков (в %): ниже границы — этот уровень, выше последней — C2 */
+var LEVEL_STEPS=[[25,'A1'],[40,'A2'],[55,'B1'],[70,'B2'],[85,'C1']];
+var GROWTH={
+  /* сколько процентных пунктов навыка в день даёт выбранный темп (для навыков «В плане») */
+  perDay:{15:0.07,70:0.20,120:0.32},
+  offPlanFactor:0.35,   /* множитель роста для навыков, которых нет в плане */
+  observedDays:14,      /* за сколько последних дней смотреть реальную активность */
+  minActiveDays:3,      /* реальная активность учитывается, только если было минимум столько активных дней */
+  observedWeight:0.4,   /* вес реальной активности в прогнозе (0 — только темп, 1 — только факт) */
+  observedFloor:0.5,    /* факт не опускает прогноз ниже этой доли от плана */
+  damping:140,          /* демпфер (1 − текущее/damping): больше число — слабее замедление у высоких значений */
+  maxPerDay:0.9,        /* потолок роста навыка в день */
+  cap:98                /* потолок прогноза в % */
+};
+
+/* ==========================================================
+   ХРАНИЛИЩЕ
+   ========================================================== */
+var mem={};
+var ls={
+  get:function(k){try{return localStorage.getItem(k);}catch(e){return mem[k]||null;}},
+  set:function(k,v){try{localStorage.setItem(k,v);return true;}catch(e){mem[k]=v;return false;}}
+};
+function defaults(){
+  return {
+    v:2,
+    profile:{nick:'Гость',email:'',start:new Date().toISOString(),sound:false,tempo:15},
+    flags:{tempoChosen:false,firstScene:false},
+    skillBase:Object.assign({},DEF_BASE),xp:{},xpLog:{},
+    plan:{vocab:true,listening:true,live:true,grammar:true,pron:true,speech:true},
+    quiz:{done:false,answers:[]},
+    progress:{},words:[],
+    scenes:{seen:{},ok:0,total:0,log:[]},
+    days:{},manual:{},
+    movies:{notes:{},files:{},lines:{}},
+    shadow:{done:{}},
+    trainer:{size:25,mode:'mix',theme:'all',level:'all',source:'smart'},
+    saved:0
+  };
+}
+function load(){
+  var d=defaults();
+  try{
+    var raw=ls.get(KEY);
+    if(raw){
+      var o=JSON.parse(raw);
+      Object.keys(d).forEach(function(k){
+        if(o[k]===undefined)return;
+        if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=Object.assign(d[k],o[k]);else d[k]=o[k];
+      });
+    }
+  }catch(e){}
+  return d;
+}
+var store=load();
+var saveWarned=false;
+function save(){
+  store.saved=Date.now();
+  var ok=ls.set(KEY,JSON.stringify(store));
+  if(!ok&&!saveWarned){saveWarned=true;toast('Память браузера заполнена: часть данных не сохранится');}
+}
+
+/* ==========================================================
+   УТИЛИТЫ
+   ========================================================== */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function plural(n,f){var m=n%10,h=n%100;return (m===1&&h!==11)?f[0]:(m>=2&&m<=4&&(h<10||h>=20))?f[1]:f[2];}
+function pad(n){return n<10?'0'+n:''+n;}
+function dayKey(off){var d=new Date();d.setDate(d.getDate()+(off||0));return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function fmtN(n){return Number(n).toLocaleString('ru-RU');}
+function mins(sec){return Math.round(sec/60);}
+function norm(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/[.,!?;:"]/g,'').replace(/\s+/g,' ').trim();}
+var toastTimer;
+function toast(msg){var t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);}
+function download(name,text,mime){
+  var blob=new Blob([text],{type:mime||'text/plain'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1500);
+}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){return navigator.clipboard.writeText(t).then(function(){toast('Скопировано');},function(){toast('Не удалось скопировать');});}
+  var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');toast('Скопировано');}catch(e){toast('Не удалось скопировать');}
+  ta.remove();
+}
+
+var ICONS={
+  home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+  plan:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>',
+  skills:'<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9z"/><path d="M9 15v-3M12 15V9M15 15v-2"/>',
+  dict:'<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2z"/><path d="M6 19a2 2 0 0 1 2-2h11"/><path d="M10 7h5"/>',
+  practice:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10 9.500v5l4.500-2.500z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/>',
+  chev:'<path d="M6 9l6 6 6-6"/>',
+  right:'<path d="M9 6l6 6-6 6"/>',
+  play:'<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>',
+  speaker:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7"/><path d="M19 6a8.500 8.500 0 0 1 0 12"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  minus:'<path d="M5 12h14"/>',
+  check:'<path d="M5 12l5 5 9-10"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  chart:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',
+  gauge:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-5"/>',
+  chat:'<path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-5 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 12h5"/>',
+  vol:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.500 8.500a5 5 0 0 1 0 7"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>',
+  down:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/>'
+};
+function ic(n,s){s=s||20;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>';}
+function speakBtn(text,cls,label){
+  var sz=cls&&cls.indexOf('big')>-1?34:cls&&cls.indexOf('sm')>-1?16:22;
+  return '<button type="button" class="round '+(cls||'')+'" data-act="speak" data-text="'+esc(text)+'" aria-label="'+esc(label||('Озвучить: '+text))+'">'+ic('play',sz)+'</button>';
+}
+
+/* ==========================================================
+   ОЗВУЧКА И ЗВУК ОТВЕТА
+   ========================================================== */
+var synth=window.speechSynthesis;
+var voices=[];
+function loadVoices(){if(synth)voices=synth.getVoices().filter(function(v){return /^en/i.test(v.lang);});}
+if(synth){loadVoices();synth.onvoiceschanged=loadVoices;}
+function speak(text,rate,onend){
+  if(!synth||typeof SpeechSynthesisUtterance==='undefined'){toast('Этот браузер не умеет озвучивать текст');if(onend)setTimeout(onend,1200);return;}
+  try{
+    synth.cancel();
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US';u.rate=rate||0.92;
+    var v=voices.filter(function(x){return x.lang==='en-US';})[0]||voices[0];
+    if(v){u.voice=v;u.lang=v.lang;}
+    if(onend){u.onend=onend;u.onerror=onend;}
+    synth.speak(u);
+  }catch(e){if(onend)setTimeout(onend,1200);}
+}
+var AC=null;
+function sfx(ok){
+  if(!store.profile.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var t=AC.currentTime;
+    (ok?[[660,0],[880,.11]]:[[240,0],[180,.12]]).forEach(function(n){
+      var o=AC.createOscillator(),g=AC.createGain();
+      o.type=ok?'sine':'triangle';o.frequency.value=n[0];
+      g.gain.setValueAtTime(.0001,t+n[1]);g.gain.exponentialRampToValueAtTime(.12,t+n[1]+.02);g.gain.exponentialRampToValueAtTime(.0001,t+n[1]+.16);
+      o.connect(g);g.connect(AC.destination);o.start(t+n[1]);o.stop(t+n[1]+.18);
+    });
+  }catch(e){}
+}
+
+/* ==========================================================
+   СЛОВАРЬ: сборка индекса (рассчитан на 10 000+ записей)
+   ========================================================== */
+var WORDS=[],BYID={},SEEN={},THEMES=[],BYEN={};
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36);}
+/* ★ АВТО-УРОВЕНЬ И АВТО-ТЕМА (работают только если level/theme не заданы явно) */
+var AUTO={level:true,theme:true};   /* поставь false, чтобы отключить */
+var AUTO_COMMON={};('a about after again all also always an and any are ask at back bad be because big book boy bring buy by call can car child city clean close cold come day do dog door down drink drive eat end eye face family far fast father fish food for friend from get girl give go good green hand have he head hear help her here him home hot house how job just key know large late learn leave let life like little live long look love make man many may me mean milk money month more morning mother my name near need new night no not now of off old on one open or other our out over people play put read red right room run say see she short sit sleep small so some song speak star start stop story sun take talk tea tell the they thing think this time to today tree try turn two under up use very walk want warm water way we week well what when where who why will win window with woman work world write year yes you young').split(' ').forEach(function(w){AUTO_COMMON[w]=1;});
+/* пороги баллов сложности слова → уровень (длина, слоги, суффиксы, фразы) */
+var AUTO_LEVELS=[[0,'A1'],[2,'A2'],[4,'B1'],[6,'B2'],[8,'C1'],[10,'C2']];
+function syllables(w){var m=w.replace(/e$/,'').match(/[aeiouy]+/g);return m?m.length:1;}
+function autoScore(en,ru){
+  var toks=String(en).toLowerCase().replace(/[^a-z'’\- ]/g,' ').trim().split(/\s+/).filter(Boolean);
+  if(!toks.length)return null;
+  var main=toks.slice().sort(function(a,b){return b.length-a.length;})[0].replace(/['’-]/g,'');
+  if(toks.length===1&&AUTO_COMMON[main])return -1;
+  var n=main.length,syl=syllables(main),p=n<=3?0:n-3;
+  if(syl>=4)p+=1;
+  if(syl>=5)p+=1;
+  if(/(tion|sion|ment|ness|ity|ous|ive|ible|able|ism|ist|ize|ise|ence|ance|ship|hood|ology|graphy|ical)$/.test(main))p+=1;
+  if(/(ph|ough|rh|ps|gn|mn|chn|xc|sci|sce|ae|oe|eu)/.test(main))p+=1;
+  p+=Math.min(2,toks.length-1);
+  if(String(ru||'').split(/[,;]/).length>=3)p-=1;
+  return p;
+}
+function autoLevel(en,ru){
+  var p=autoScore(en,ru);if(p===null)return 'B1';
+  var lv='A1';
+  for(var i=0;i<AUTO_LEVELS.length;i++){if(p>=AUTO_LEVELS[i][0])lv=AUTO_LEVELS[i][1];}
+  return lv;
+}
+
+/* ----- авто-тема: [тема, английские слова (точное совпадение, допускается -s), русские основы] ----- */
+var AUTO_THEME_DEF=[
+ ['Быт','home house apartment flat room kitchen bedroom bathroom bed sofa couch table chair desk door window floor wall roof ceiling garden yard fence clean wash iron sweep furniture fridge stove oven lamp carpet curtain mirror shelf drawer towel soap laundry neighbour neighbor rent landlord repair fix broom bucket basement attic balcony stairs elevator estate',
+  'дом квартир комнат кухн кроват мебел стул дверь окн стен крыш потол сад двор забор убор мыть стир утюг холодильн плит ламп ковёр ковер штор зеркал полк полотен мыло сосед аренд ремонт чинить ванн подвал чердак балкон лестниц лифт недвижим поместь'],
+ ['Дорога','travel trip journey road street highway bridge car bus train plane airplane flight fly airport station ticket passport luggage baggage taxi bike bicycle ship boat port tour tourist map direction drive driver traffic route border customs visa hotel destination arrive depart pilot engine fuel petrol parking subway metro tram truck passenger crew captain voyage cruise abroad',
+  'путешеств поездк дорог улиц шоссе мост машин автобус поезд самол рейс летать аэропорт вокзал станци билет паспорт багаж такси велосипед корабл лодк порт тур турист карта направлен водить водитель движени маршрут граница таможн виза отел гостиниц прибы отправ пилот двигател топлив бензин парков метро трамвай грузовик пассажир экипаж капитан заграниц'],
+ ['Здоровье','health ill sick pain ache doctor nurse hospital clinic medicine pill tablet cure heal disease illness fever cough cold flu injury wound blood heart brain bone muscle skin surgery operation patient symptom diet exercise fit healthy vitamin dentist tooth teeth allergy infection virus vaccine pharmacy ambulance emergency recover treatment therapy sleep stress',
+  'здоров болезн болеть боль врач медсестр больниц клиник лекарств таблетк лечи вылеч лихорад кашел простуд грипп травм рана кров сердц мозг кост мышц кож операци пациент симптом диет упражнен витамин зуб аллерг инфекц вирус вакцин аптек скорая выздоров терапи стресс'],
+ ['Кафе','cafe coffee tea food meal breakfast lunch dinner supper snack drink eat menu order waiter waitress restaurant bar pub cake bread sandwich soup salad pizza pasta rice meat chicken egg cheese butter milk juice beer wine sugar salt pepper fruit apple orange banana vegetable potato tomato cook chef dish plate cup glass fork knife spoon dessert chocolate tip',
+  'кафе кофе чай еда обед ужин завтрак закуск напит есть меню заказ официант ресторан торт хлеб бутерброд суп салат пицц паста рис мяс курин яйц сыр масло молок сок пиво вино сахар соль перец фрукт яблок апельсин банан овощ картофел помидор готов повар блюд тарелк чашк стакан вилк ложк десерт мороженое шоколад чаевые'],
+ ['Культура и досуг','movie film cinema theatre theater concert music song band singer dance art painting museum gallery exhibition book novel poem poet writer author story library hobby game sport football soccer tennis basketball swim swimming ski skiing party festival holiday photo camera guitar piano drum actor actress director show series episode comedy drama fun entertainment radio television tv video magazine newspaper culture tradition',
+  'кино фильм театр концерт музык песн групп певец танц искусств картин музей галере выставк книг роман стих поэт писател автор рассказ библиотек хобби игр спорт футбол теннис баскетбол плаван лыж вечеринк фестиваль праздник фото камера гитар пианино бараб актёр актер актрис режисс шоу сериал комеди драма развлеч радио телевиз видео журнал газет культур традици'],
+ ['Общение','talk speak say tell ask answer reply call phone message letter email friend greet hello hi goodbye thanks sorry please welcome meet introduce discuss argue agree disagree opinion language conversation chat gossip joke laugh smile voice word sentence question explain describe mention promise apologize compliment advise suggest invite',
+  'говор разговор сказать рассказ спросить ответ звонить телефон сообщен письм друг привет прощай спасибо извин пожалуйст знаком представ обсуд спор соглас мнени язык беседа болтать шутка смех улыб голос слово предложен вопрос объясн описа упомян обещан комплимент совет пригла'],
+ ['Планы','plan schedule appointment date calendar meeting arrange organize organise prepare future tomorrow tonight weekend week month year later soon deadline cancel postpone reschedule intend decide goal aim target project idea dream wish hope expect propose agenda timetable invitation reserve book',
+  'план расписан встреч назнач календар организ подготов будущ завтра выходн недел месяц год позже скоро срок отмен отлож перенес намерен решить цель мечта надеяться ожида повестк приглашен резерв бронир'],
+ ['Повседневные выражения','always never sometimes often usually already still just maybe perhaps probably really quite rather enough almost again anyway however though although actually exactly certainly definitely suddenly finally',
+  'всегда никогда иногда часто обычно уже просто возможно вероятно действительно довольно достаточно почти снова однако хотя фактически точно конечно определённо вдруг наконец'],
+ ['Покупки и деньги','buy sell shop shopping store market price cost cheap expensive pay payment cash card bank money dollar euro pound coin credit debt loan tax salary wage income profit loss receipt change discount sale refund customer client seller buyer cashier wallet purse rich poor wealth budget save spend afford invest insurance account',
+  'купить продать магазин покупк рынок цена стоить дешёв дешев дорог платить оплат наличн карт банк деньги доллар евро фунт монета кредит долг(?![а-яё]) заём налог зарплат доход прибыль убыт сдач скидк распродаж возврат клиент покупател продав кассир кошелёк кошелек богат бедн бюджет копить тратить инвест страхов счёт'],
+ ['Природа','nature tree forest wood wild animal bird fish flower grass plant leaf mountain hill river lake sea ocean beach island sky sun moon star cloud rain snow wind storm weather temperature climate earth land soil field farm environment pollution fire ice dog cat horse cow pig sheep wolf bear lion tiger fox rabbit mouse snake insect bee butterfly season spring summer autumn winter desert jungle valley cave rock stone sand wave',
+  'природ дерев лес диков животн птиц рыба цвет трав растен лист гор холм рек озер мор океан пляж остров небо солнц луна звезд облак дожд снег ветер буря погод температур климат земл почв поле ферма окружающ загрязн огонь лёд собак кошк лошад коров свин овц волк медвед тигр лис кролик мыш змея насеком пчел бабочк сезон весна лето осень зим пустын джунгл долин пещер скал камень песок волна'],
+ ['Работа и учёба','work job career office company business boss manager employee worker colleague study student teacher school college university lesson class exam test homework course degree diploma learn teach education knowledge science research report task duty interview resume profession engineer lawyer accountant secretary factory industry production technology computer software',
+  'работа работать должност карьер офис компани бизнес начальник босс менеджер сотрудник рабоч коллег учёб учеб студент учител школ колледж университет урок класс экзамен тест домашн курс степен диплом учить обуча образован знани наук исслед отчёт отчет задач обязан собеседован резюме професси инженер юрист бухгалтер секретар завод промышленн производств технолог компьютер программ']
+];
+var AUTO_THEME_RX=null;
+function compileAutoThemes(){
+  AUTO_THEME_RX=AUTO_THEME_DEF.map(function(d){
+    var en={};d[1].split(' ').forEach(function(w){en[w]=1;});
+    return {name:d[0],en:en,ru:new RegExp('(^|[^а-яё])('+d[2].split(' ').join('|')+')','i')};
+  });
+}
+function autoTheme(en,ru){
+  if(!AUTO_THEME_RX)compileAutoThemes();
+  var toks=String(en).toLowerCase().replace(/[^a-z' -]/g,' ').split(/\s+/).filter(Boolean);
+  var best=null,bs=0;
+  AUTO_THEME_RX.forEach(function(t){
+    var s=0;
+    toks.forEach(function(w){if(t.en[w]||t.en[w.replace(/e?s$/,'')]||t.en[w.replace(/ing$/,'')])s+=2;});
+    if(t.ru.test(String(ru||'')))s+=1;
+    if(s>bs){bs=s;best=t.name;}
+  });
+  if(best)return best;
+  return toks.length>2?'Повседневные выражения':null;
+}
+
+/* Синонимы названий полей для JSON/CSV (tr = транскрипция, как в твоём words.json) */
+var ALIAS={
+  en:['en','word','english','eng','слово','английский'],
+  ru:['ru','translation','translate','rus','russian','перевод','русский'],
+  level:['level','lvl','уровень'],
+  theme:['theme','set','topic','category','тема','набор'],
+  ipa:['ipa','tr','transcription','транскрипция'],
+  ex:['ex','example','пример'],
+  exRu:['exru','example_ru','exampleru','example_translation','переводпримера','пример_ru']
+};
+function normKeys(o){
+  var r={};
+  Object.keys(o).forEach(function(k){var c=canon(k);if(c)r[c]=o[k];});
+  if(typeof o.id==='string'&&o.id)r.id=o.id;   /* числовые id игнорируем */
+  return r;
+}
+
+function mk(o,src){
+  var en=String(o.en==null?'':o.en).trim(),ru=String(o.ru==null?'':o.ru).trim();
+  if(!en||!ru)return null;
+  var lv=String(o.level||'').toUpperCase().trim();
+  if(LEVELS.indexOf(lv)<0)lv=AUTO.level?autoLevel(en,ru):'B1';
+  var th=String(o.theme||'').trim()||'Импорт';
+  if(AUTO.theme&&th==='Импорт')th=autoTheme(en,ru)||'Импорт';
+  var ipa=o.ipa?String(o.ipa).replace(/\u00a0/g,'').trim():'';
+  var w={id:(typeof o.id==='string'&&o.id)?o.id:('u'+hash(en.toLowerCase()+'|'+ru.toLowerCase())),en:en,ru:ru,ipa:ipa,level:lv,theme:th,ex:o.ex?String(o.ex):'',exRu:o.exRu?String(o.exRu):'',src:src,own:!!o.own};
+  w._s=(en+' '+ru).toLowerCase();
+  return w;
+}
+/* ---------- кэш найденных примеров: suli-ex-cache = {id:{ex,src:'api'|'fallback'}} ---------- */
+var EXC={},EX_LOADED=false,EX_BUSY={};
+function loadExCache(){
+  try{var o=JSON.parse(ls.get(EX_CACHE_KEY)||'{}');EXC=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};}catch(e){EXC={};}
+  EX_LOADED=true;
+}
+function saveExCache(){ls.set(EX_CACHE_KEY,JSON.stringify(EXC));}
+function applyExCache(){
+  if(!EX_LOADED)loadExCache();
+  Object.keys(EXC).forEach(function(id){
+    var w=BYID[id],c=EXC[id];
+    if(w&&!w.ex&&c&&typeof c.ex==='string'&&c.ex)w.ex=c.ex;
+  });
+}
+function buildWords(){
+  WORDS=[];BYID={};SEEN={};BYEN={};
+  var add=function(w,force){
+    if(!w)return;
+    var k=w.en.toLowerCase()+'|'+w.ru.toLowerCase();
+    if(!force&&SEEN[k])return;
+    if(BYID[w.id])return;
+    SEEN[k]=1;WORDS.push(w);BYID[w.id]=w;
+    if(!BYEN[w.en.toLowerCase()])BYEN[w.en.toLowerCase()]=w;
+  };
+  BASE.forEach(function(r,i){add(mk({id:'b'+i,en:r[0],ru:r[1],ipa:r[2],level:r[3],theme:r[4],ex:r[5],exRu:r[6]},'base'));});
+  USER_DICTIONARY.forEach(function(o){add(mk(normKeys(o),'code'));});
+  store.words.forEach(function(o){add(mk(o,o.own?'own':'imp'),true);});
+  var t={};WORDS.forEach(function(w){t[w.theme]=1;});
+  THEMES=Object.keys(t).sort(function(a,b){return a.localeCompare(b,'ru');});
+  applyExCache();
+}
+buildWords();
+
+var ZERO={box:0,seen:0,ok:0,bad:0,due:0,work:false};
+function peek(id){return store.progress[id]||ZERO;}
+function pRec(id){return store.progress[id]||(store.progress[id]={box:0,seen:0,ok:0,bad:0,due:0,work:false});}
+function setWork(id,on){pRec(id).work=!!on;}
+function workCount(){var n=0;for(var id in store.progress){var p=store.progress[id];if(p.work&&p.box<4&&BYID[id])n++;}return n;}
+function workIds(){var a=[];for(var id in store.progress){var p=store.progress[id];if(p.work&&BYID[id])a.push(id);}return a;}
+function gradeWord(id,ok){
+  var p=pRec(id);p.seen++;p.work=true;
+  if(ok){p.ok++;p.box=Math.min(5,p.box+1);p.due=Date.now()+INTERVALS[p.box]*86400000;}
+  else{p.bad++;p.box=Math.max(0,p.box-2);p.due=0;}
+}
+function dayRec(k){return store.days[k]||(store.days[k]={n:0,sec:0,m:{}});}
+function track(metric,sec){var d=dayRec(dayKey(0));d.n++;d.sec+=sec;d.m[metric]=(d.m[metric]||0)+1;}
+function addXp(skill,amt){
+  store.xp[skill]=(store.xp[skill]||0)+amt;
+  var k=dayKey(0),l=store.xpLog[k]||(store.xpLog[k]={});l[skill]=(l[skill]||0)+amt;
+}
+function distract(w,field,n){
+  var out=[],seen={};seen[w[field].toLowerCase()]=1;var tries=0;
+  while(out.length<n&&tries<300){
+    var x=WORDS[(Math.random()*WORDS.length)|0];tries++;
+    var v=x[field],lk=v.toLowerCase();
+    if(x.id!==w.id&&!seen[lk]){seen[lk]=1;out.push(v);}
+  }
+  return out;
+}
+
+/* ==========================================================
+   НАВЫКИ, УРОВЕНЬ, ПРОГНОЗ, РАДАР
+   ========================================================== */
+function sval(k){return clamp((store.skillBase[k]||0)+(store.xp[k]||0),0,100);}
+function svals(){var o={};SKILLS.forEach(function(s){o[s.k]=sval(s.k);});return o;}
+function avgOf(v){var s=0;SKILLS.forEach(function(x){s+=v[x.k];});return s/SKILLS.length;}
+function levelOf(a){for(var i=0;i<LEVEL_STEPS.length;i++){if(a<LEVEL_STEPS[i][0])return LEVEL_STEPS[i][1];}return 'C2';}
+function xpLast(k,days){
+  var s=0;
+  for(var i=0;i<days;i++){var l=store.xpLog[dayKey(-i)];if(l&&l[k])s+=l[k];}
+  return s/days;
+}
+function activeDaysCount(n){
+  var c=0;
+  for(var i=0;i<n;i++){var d=store.days[dayKey(-i)];if(d&&d.n>0)c++;}
+  return c;
+}
+function forecast(days){
+  var out={},tr=GROWTH.perDay[store.profile.tempo]||GROWTH.perDay[15];
+  /* если истории почти нет, прогноз строится только по выбранному темпу и не обнуляется */
+  var useFact=activeDaysCount(GROWTH.observedDays)>=GROWTH.minActiveDays;
+  SKILLS.forEach(function(s){
+    var now=sval(s.k),planned=store.plan[s.k]?tr:tr*GROWTH.offPlanFactor,rate=planned;
+    if(useFact){
+      var obs=Math.max(xpLast(s.k,GROWTH.observedDays),planned*GROWTH.observedFloor);
+      rate=(1-GROWTH.observedWeight)*planned+GROWTH.observedWeight*obs;
+    }
+    rate=Math.min(rate,GROWTH.maxPerDay);
+    out[s.k]=clamp(now+rate*days*(1-now/GROWTH.damping),0,GROWTH.cap);
+  });
+  return out;
+}
+function radar(o){
+  var W=420,H=340,cx=210,cy=172,R=104;
+  function pt(i,v,rr){var a=(-90+i*60)*Math.PI/180;var r=(rr!=null?rr:R*Math.max(0.045,v/100));return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+  function poly(vals){return SKILLS.map(function(s,i){var p=pt(i,vals[s.k]);return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ');}
+  var g='';
+  [1/3,2/3,1].forEach(function(f,fi){
+    g+='<polygon points="'+SKILLS.map(function(s,i){var p=pt(i,0,R*f);return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" style="fill:none;stroke:var(--line);stroke-width:1.4"'+(fi===2&&o.fc?' stroke-dasharray="5 5"':'')+'/>';
+  });
+  SKILLS.forEach(function(s,i){var p=pt(i,0,R);g+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" style="stroke:var(--line);stroke-width:1;'+(o.fc?'stroke-dasharray:5 5':'')+'"/>';});
+  if(o.fc){
+    g+='<polygon points="'+poly(o.fc)+'" style="fill:rgba(255,203,133,.2);stroke:var(--peach);stroke-width:2.2;stroke-linejoin:round"/>';
+    SKILLS.forEach(function(s,i){var p=pt(i,o.fc[s.k]);g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="3.5" style="fill:var(--peach)"/>';});
+  }
+  g+='<polygon points="'+poly(o.now)+'" style="fill:rgba(170,169,255,.3);stroke:var(--lav);stroke-width:2;stroke-linejoin:round"/>';
+  SKILLS.forEach(function(s,i){var p=pt(i,o.now[s.k]);g+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4" style="fill:var(--lav)"/>';});
+  var lab='';
+  SKILLS.forEach(function(s,i){
+    var p=pt(i,0,R+18),a=(-90+i*60),anchor=(i===0||i===3)?'middle':(i<3?'start':'end');
+    var pct=o.pct?(o.focus===s.k&&o.fc?String(o.now[s.k]).replace('.',',').slice(0,5)+'% → '+String(o.fc[s.k].toFixed(2)).replace('.',',')+'%':Math.round(o.now[s.k])+'%'):'';
+    var fw=o.focus===s.k?'font-weight:800;fill:var(--text)':'font-weight:500;fill:var(--muted)';
+    if(i===0){lab+='<text x="'+p[0]+'" y="'+(p[1]-2)+'" text-anchor="middle" style="font-size:14px;'+fw+'">'+s.n+(pct?' <tspan style="font-weight:800;fill:var(--text)">'+pct+'</tspan>':'')+'</text>';}
+    else if(i===3){lab+='<text x="'+p[0]+'" y="'+(p[1]+14)+'" text-anchor="middle" style="font-size:14px;'+fw+'">'+s.n+(pct?' <tspan style="font-weight:800;fill:var(--text)">'+pct+'</tspan>':'')+'</text>';}
+    else{
+      var y=p[1]+(a<0||a===210?-2:6);
+      lab+='<text x="'+p[0].toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="'+anchor+'" style="font-size:14px;'+fw+'">'+s.n+'</text>';
+      if(pct)lab+='<text x="'+p[0].toFixed(1)+'" y="'+(y+19).toFixed(1)+'" text-anchor="'+anchor+'" style="font-size:15px;font-weight:800;fill:var(--text)">'+pct+'</text>';
+    }
+  });
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Радар навыков" font-family="Onest,Segoe UI,sans-serif">'+g+lab+'</svg>';
+}
+
+/* ==========================================================
+   МАРШРУТИЗАЦИЯ И КАРКАС
+   ========================================================== */
+var NAV=[['home','Главная','home'],['plan','План дня','plan'],['skills','Навыки','skills'],['dict','Словарь','dict'],['practice','Практика','practice']];
+function route(){var h=(location.hash||'').replace(/^#\/?/,'');return (NAV.some(function(n){return n[0]===h;})||h==='profile')?h:'home';}
+function go(r){if(location.hash==='#/'+r){renderView(false);}else location.hash='#/'+r;}
+function renderChrome(){
+  var r=route();
+  $('#nav').innerHTML=NAV.map(function(n){return '<a class="tab" href="#/'+n[0]+'"'+(r===n[0]?' aria-current="page"':'')+'>'+ic(n[2],21)+'<span>'+n[1]+'</span></a>';}).join('');
+  var pb=$('#profBtn');
+  pb.innerHTML='<span class="ava">'+esc((store.profile.nick||'Г').charAt(0).toUpperCase())+'</span><span class="t">Профиль</span>';
+  if(r==='profile')pb.setAttribute('aria-current','page');else pb.removeAttribute('aria-current');
+}
+var VIEWS={};
+function renderView(scroll){
+  renderChrome();
+  var r=route();
+  $('#app').innerHTML='<div class="view">'+VIEWS[r]()+'</div>';
+  if(VIEWS[r+'_mount'])VIEWS[r+'_mount']();
+  if(scroll!==false)window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',function(){renderView(true);});
+
+/* ==========================================================
+   ГЛАВНАЯ
+   ========================================================== */
+var SC={cur:null,answered:null};
+function pickScene(){
+  var unseen=SCENES.map(function(s,i){return i;}).filter(function(i){return !store.scenes.seen[i];});
+  var pool=unseen.length?unseen:SCENES.map(function(s,i){return i;}).filter(function(i){return i!==SC.cur;});
+  SC.cur=pick(pool);SC.answered=null;
+}
+var SCENE_BG=['linear-gradient(135deg,#3a2b1d,#1b1a24)','linear-gradient(135deg,#27304a,#1a1a24)','linear-gradient(135deg,#392a45,#1a1a24)','linear-gradient(135deg,#203b3a,#1a1a24)'];
+function sceneHTML(){
+  if(SC.cur==null)pickScene();
+  var s=SCENES[SC.cur],a=SC.answered;
+  var hero='<div class="scene-hero" style="background:'+SCENE_BG[SC.cur%4]+'"><svg class="bub" width="70" height="56" viewBox="0 0 70 56" aria-hidden="true"><path d="M8 4h40a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H26l-10 9v-9H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" fill="rgba(255,255,255,.12)"/><path d="M40 22h22a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-3v8l-9-8H40a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z" fill="rgba(255,203,133,.35)"/></svg><small>'+esc(s[0])+'</small><div class="line">'+esc(s[1])+'</div></div>';
+  var opts=s[3].map(function(o,i){
+    var cls='opt';if(a!=null){if(i===s[4])cls+=' right';else if(i===a)cls+=' wrong';}
+    return '<button type="button" class="'+cls+'" data-act="sceneOpt" data-i="'+i+'"'+(a!=null?' disabled':'')+'>'+esc(o)+'</button>';
+  }).join('');
+  var fb='';
+  if(a!=null){
+    var ok=a===s[4];
+    fb='<div class="explain'+(ok?'':' bad')+'"><b>'+(ok?'Верно.':'Не совсем.')+'</b> '+esc(s[5])+'</div><div class="row-btns" style="margin-top:14px">'+speakBtn(s[1],'sm','Озвучить реплику')+'<button type="button" class="btn peach wide" data-act="sceneNext">Следующая сцена</button></div>';
+  }
+  return hero+'<div class="scene-body"><div class="scene-q"><h2>'+esc(s[2])+'</h2><span>'+esc(s[6])+' · 3 мин</span></div><div class="scene-opts'+(s[3].length>2?' one':'')+'">'+opts+'</div>'+fb+'</div>';
+}
+function answerScene(i){
+  if(SC.answered!=null)return;
+  var s=SCENES[SC.cur],ok=i===s[4];
+  SC.answered=i;
+  store.scenes.seen[SC.cur]=1;store.scenes.total++;if(ok)store.scenes.ok++;
+  store.scenes.log.push({i:SC.cur,ok:ok,t:Date.now()});
+  if(store.scenes.log.length>200)store.scenes.log.shift();
+  store.flags.firstScene=true;
+  addXp('live',ok?1.6:0.4);addXp('grammar',0.15);addXp('listening',0.15);
+  track('scene',35);save();sfx(ok);
+  $('#scene').innerHTML=sceneHTML();
+  $('#scene').scrollIntoView({block:'nearest'});
+}
+function quizReviewHTML(){
+  var q=store.quiz;
+  if(!q.done){
+    return '<div class="card cta-card"><div><h2>Уточни навыки за 2 минуты</h2><p class="lead">Шесть вопросов — по одному на каждый навык. Любой можно пропустить.</p></div><button class="btn peach" data-act="quizOpen">Пройти квиз</button></div>';
+  }
+  var ok=q.answers.filter(function(a){return a.ok;}).length,skip=q.answers.filter(function(a){return a.choice==null;}).length;
+  var list=q.answers.map(function(a,i){
+    var p=PLACE[i],cls=a.choice==null?'skip':a.ok?'ok':'no';
+    var yours=a.choice==null?'Пропущено':'Твой ответ: '+p.opts[a.choice];
+    return '<div class="rev '+cls+'">'+esc(p.q)+'<small>'+esc(yours)+' · Верно: '+esc(p.opts[p.a])+'</small><small>'+esc(p.why)+'</small></div>';
+  }).join('');
+  return '<h2 class="sec-title" style="margin-top:44px">По итогам квиза</h2>'+
+    '<details class="acc"><summary class="lav">Разбор ответов · Верно '+ok+' из '+q.answers.length+' · Пропущено '+skip+'</summary><div class="rev-list">'+list+'</div></details>';
+}
+function shareText(){
+  var v=svals();
+  return 'Мой английский в SuliEnglish: '+levelOf(avgOf(v))+' · '+SKILLS.map(function(s){return s.n+' '+Math.round(v[s.k])+'%';}).join(' · ');
+}
+function shareHTML(){
+  return '<details class="acc"><summary class="lav">Сохранить карту или поделиться</summary><div class="acc-body"><div class="row-btns"><button class="btn sm" data-act="shareCopy">'+ic('chat',16)+' Скопировать текстом</button><button class="btn sm" data-act="shareSvg">'+ic('down',16)+' Скачать карту (SVG)</button></div></div></details>';
+}
+function howHTML(){
+  return '<details class="acc"><summary>Как работает обучение в SuliEnglish<span class="chev">'+ic('chev',20)+'</span></summary><div class="acc-body">'+
+    '<p><b style="color:var(--text)">1. Сцены.</b> Короткие живые диалоги учат понимать, что на самом деле имеют в виду.</p>'+
+    '<p><b style="color:var(--text)">2. Слова.</b> Карточки и тренировка повторяют слова по интервалам: сложные — чаще, лёгкие — реже.</p>'+
+    '<p><b style="color:var(--text)">3. Слух и речь.</b> Shadowing и «Кино по уровню» тренируют уши и произношение.</p>'+
+    '<p><b style="color:var(--text)">4. План дня.</b> Выбери темп — и получай задачи на сегодня. Всё хранится только в этом браузере.</p></div></details>';
+}
+VIEWS.home=function(){
+  var v=svals(),lv=levelOf(avgOf(v));
+  return '<div class="grid-2"><section>'+
+    '<div class="lvl-row"><h1>Твой английский <span class="lv">'+lv+'</span></h1><button class="icon-btn" data-act="info" aria-label="Как считается уровень">'+ic('info',22)+'</button></div>'+
+    '<div class="info-pop hidden" id="infoPop">Уровень — среднее по шести навыкам. Он растёт, когда ты повторяешь слова, отвечаешь в сценах, слушаешь и повторяешь фразы вслух.</div>'+
+    '<button class="link" data-act="quizOpen" style="margin-top:12px">'+ic('edit',16)+' Уточнить навыки</button>'+
+    '<div class="radar-wrap">'+radar({now:v,pct:true})+'</div></section>'+
+    '<section class="scene-card" id="scene">'+sceneHTML()+'</section></div>'+
+    quizReviewHTML()+shareHTML()+howHTML();
+};
+
+/* ---------- квиз по навыкам ---------- */
+var PQ=null;
+function openQuiz(){PQ={i:0,answers:[]};renderQuizModal();openModal();}
+function renderQuizModal(){
+  if(PQ.i>=PLACE.length){
+    var base=Object.assign({},DEF_BASE);
+    PQ.answers.forEach(function(a,i){if(a.ok)base[PLACE[i].s]=Math.min(60,base[PLACE[i].s]+12);});
+    store.skillBase=base;store.quiz={done:true,answers:PQ.answers};save();
+    var okN=PQ.answers.filter(function(a){return a.ok;}).length;
+    setModal('<h2>Квиз пройден</h2><p class="lead">Верно '+okN+' из '+PLACE.length+'. Карта навыков обновлена, слова из квиза лежат в наборах словаря.</p><div class="row-btns" style="margin-top:20px"><button class="btn peach" data-act="mclose">Готово</button></div>');
+    PQ=null;renderView(false);return;
+  }
+  var p=PLACE[PQ.i];
+  var main=p.say?'<div class="q-main">'+speakBtn(p.say,'big','Прослушать фразу')+'<div class="hint">Нажми, чтобы послушать ещё раз</div></div>':'';
+  setModal('<div class="muted" style="margin-bottom:6px">Вопрос '+(PQ.i+1)+' из '+PLACE.length+'</div><div class="meter"><i style="width:'+Math.round(PQ.i/PLACE.length*100)+'%"></i></div>'+
+    '<h2 style="margin-top:22px">'+esc(p.q)+'</h2>'+main+
+    '<div class="stack">'+p.opts.map(function(o,i){return '<button type="button" class="opt" data-act="qzOpt" data-i="'+i+'">'+esc(o)+'</button>';}).join('')+'</div>'+
+    '<div class="row-btns" style="margin-top:16px"><button class="btn sm" data-act="qzSkip">Пропустить</button></div>');
+  if(p.say)speak(p.say);
+}
+function quizAnswer(i){
+  var p=PLACE[PQ.i];
+  PQ.answers.push({choice:i,ok:i===p.a});
+  PQ.i++;renderQuizModal();
+}
+
+/* ==========================================================
+   ПЛАН ДНЯ
+   ========================================================== */
+var PLANS={
+ 15:[['cards','Карточки','Повтори слова из своей очереди',5,'cards',10,'cards'],['scene','Сцена дня','Выбери верный ответ в живом диалоге',3,'scene',1,'scene'],['shadow','Shadowing','Повтори вслух фразы за диктором',4,'shadow',3,'shadow']],
+ 70:[['cards','Карточки','Повтори слова из своей очереди',12,'cards',30,'cards'],['quiz','Выбор и ввод слов','Тренировка перевода и написания',10,'quiz',25,'quiz'],['listen','Аудирование','Выбери слово, которое услышал',6,'listen',10,'listen'],['gram','Грамматика','Выбери верную форму',6,'gram',10,'gram'],['scene','Сцены дня','Три живых диалога подряд',8,'scene',3,'scene'],['shadow','Shadowing','Фразы за диктором',12,'shadow',8,'shadow'],['movie','Кино по уровню','Реплики из фильмов на слух',8,'movie',3,'movie']],
+ 120:[['cards','Карточки','Большая сессия повторения',20,'cards',50,'cards'],['quiz','Выбор и ввод слов','Перевод и написание',18,'quiz',50,'quiz'],['listen','Аудирование','Слова на слух',10,'listen',20,'listen'],['gram','Грамматика','Формы и времена',10,'gram',20,'gram'],['scene','Сцены дня','Пять живых диалогов',12,'scene',5,'scene'],['shadow','Shadowing','Несколько тем подряд',18,'shadow',12,'shadow'],['movie','Кино по уровню','Реплики из фильмов на слух',15,'movie',6,'movie']]
+};
+function planList(){
+  var tk=PLANS[store.profile.tempo]||PLANS[15],d=dayRec(dayKey(0)),man=store.manual[dayKey(0)]||{};
+  return tk.map(function(t){
+    var cur=d.m[t[4]]||0;
+    return {id:t[0],t:t[1],d:t[2],min:t[3],m:t[4],target:t[5],go:t[6],cur:cur,done:cur>=t[5]||!!man[t[0]]};
+  });
+}
+function missionsDone(){return (store.flags.firstScene?1:0)+(store.flags.tempoChosen?1:0);}
+function tempoLabel(t){return t===15?'До 15 минут':t===70?'До 70 минут':'До 120 минут';}
+function tempoBtns(){
+  return '<div class="tempo-row">'+[[15,'Лёгкий старт'],[70,'Регулярно'],[120,'Интенсив']].map(function(x){
+    return '<button type="button" class="tempo" data-act="setTempo" data-v="'+x[0]+'" aria-pressed="'+(store.profile.tempo===x[0])+'"><b>'+x[0]+' мин</b><small>'+x[1]+'</small></button>';
+  }).join('')+'</div>';
+}
+VIEWS.plan=function(){
+  var md=missionsDone(),pl=planList(),pd=pl.filter(function(x){return x.done;}).length;
+  var tot=pl.reduce(function(a,x){return a+x.min;},0);
+  var mins_=dayRec(dayKey(0)).sec;
+  return '<div class="narrow"><h1>План дня</h1>'+
+   '<div class="prog-head"><h3 style="font-size:20px">Знакомство со SuliEnglish</h3><b>'+md+' из 2</b></div><div class="meter"><i style="width:'+md*50+'%"></i></div>'+
+   '<div class="card mission"><div class="m-head"><span class="m-ico'+(store.flags.firstScene?' done':'')+'">'+ic(store.flags.firstScene?'check':'chat',22)+'</span><div><h3>Ещё кофе?</h3><small>Первая миссия · ≈ 3 мин</small></div></div><p class="muted">Бариста предлагает долить кофе. Гость отвечает «I\'m good, thanks». Как поступить?</p><div><a class="btn peach" href="#/home">'+(store.flags.firstScene?'Ещё одна сцена':'К первой миссии')+' '+ic('right',18)+'</a></div></div>'+
+   '<div class="card mission"><div class="m-head"><span class="m-ico'+(store.flags.tempoChosen?' done':'')+'">'+ic(store.flags.tempoChosen?'check':'gauge',22)+'</span><div><h3>Выбор темпа</h3><small>До 15, 70 или 120 минут в день</small></div></div>'+tempoBtns()+'<p class="note">Темп можно изменить в любой момент, он влияет на план и прогноз.</p></div>'+
+   '<div class="prog-head" style="margin-top:36px"><h3 style="font-size:20px">Задачи на сегодня</h3><b>'+pd+' из '+pl.length+'</b></div><div class="meter"><i style="width:'+Math.round(pd/pl.length*100)+'%"></i></div>'+
+   '<p class="note" style="margin-top:8px">Темп: '+tempoLabel(store.profile.tempo).toLowerCase()+' в день · по плану ≈ '+tot+' мин · сегодня уже '+mins(mins_)+' мин</p>'+
+   '<div class="card" style="margin-top:14px">'+pl.map(function(x){
+     return '<div class="task'+(x.done?' done':'')+'"><button type="button" class="chk'+(x.done?' on':'')+'" data-act="taskTick" data-id="'+x.id+'" aria-label="Отметить выполненным">'+ic('check',16)+'</button><div><h3>'+esc(x.t)+'</h3><p>'+esc(x.d)+'</p></div><div class="side"><span>'+Math.min(x.cur,x.target)+'/'+x.target+' · ≈ '+x.min+' мин</span>'+(x.done?'':'<button type="button" class="btn sm peach" data-act="taskGo" data-go="'+x.go+'">Начать</button>')+'</div></div>';
+   }).join('')+'</div></div>';
+};
+
+/* ==========================================================
+   НАВЫКИ
+   ========================================================== */
+var SKP={months:6,focus:null,open:{}};
+function skillCount(k){
+  var d=Object.keys(store.days),sum=function(m){var n=0;d.forEach(function(x){n+=(store.days[x].m[m]||0);});return n;};
+  if(k==='vocab'){var s=0;for(var id in store.progress){if(store.progress[id].seen>0)s++;}return [s,WORDS.length,'слов в практике'];}
+  if(k==='listening')return [sum('listen')+sum('movie'),Math.max(200,sum('listen')+sum('movie')),'ответов на слух'];
+  if(k==='live')return [Object.keys(store.scenes.seen).length,SCENES.length,'сцен'];
+  if(k==='grammar')return [sum('gram'),Math.max(100,sum('gram')),'заданий'];
+  var ph=0,tp=0;SHADOW.forEach(function(t){ph+=(store.shadow.done[t[0]]||0);tp+=t[4].length;});
+  return [Math.min(ph,tp),tp,'фраз'];
+}
+function art(k,bg){
+  var f='<rect width="300" height="190" fill="'+bg+'"/><circle cx="150" cy="100" r="62" fill="rgba(255,255,255,.22)"/><ellipse cx="150" cy="165" rx="76" ry="10" fill="rgba(0,0,0,.3)"/>';
+  var s={
+   live:'<path d="M105 82h82v36a30 30 0 0 1-30 30h-22a30 30 0 0 1-30-30z" fill="#f2563f" stroke="#2a1a3c" stroke-width="4"/><path d="M187 92h12a12 12 0 0 1 0 24h-12" fill="none" stroke="#2a1a3c" stroke-width="5"/><rect x="170" y="38" width="64" height="38" rx="14" fill="#fff4de" stroke="#2a1a3c" stroke-width="4"/><circle cx="187" cy="57" r="3" fill="#2a1a3c"/><circle cx="202" cy="57" r="3" fill="#2a1a3c"/><circle cx="217" cy="57" r="3" fill="#2a1a3c"/>',
+   vocab:'<rect x="88" y="54" width="104" height="70" rx="8" fill="#f27b57" stroke="#14262a" stroke-width="4" transform="rotate(-8 140 90)"/><rect x="104" y="70" width="112" height="76" rx="8" fill="#fff4de" stroke="#14262a" stroke-width="4"/><text x="160" y="124" text-anchor="middle" font-size="40" font-weight="800" fill="#14262a" font-family="Onest,sans-serif">Aa</text>',
+   pron:'<path d="M100 120V98a50 50 0 0 1 100 0v22" fill="none" stroke="#fff4de" stroke-width="10" stroke-linecap="round"/><rect x="88" y="104" width="26" height="46" rx="13" fill="#2a2850" stroke="#fff4de" stroke-width="3"/><rect x="186" y="104" width="26" height="46" rx="13" fill="#2a2850" stroke="#fff4de" stroke-width="3"/><path d="M130 110v20M142 100v40M154 108v24M166 114v12" stroke="#fff4de" stroke-width="5" stroke-linecap="round"/>',
+   grammar:'<rect x="96" y="44" width="104" height="116" rx="8" fill="#fff4de" stroke="#3a2230" stroke-width="4"/><path d="M110 66h76M110 84h76M110 102h40" stroke="#e9a0a0" stroke-width="3"/><text x="150" y="146" text-anchor="middle" font-size="58" font-weight="800" fill="#3a2230" font-family="Onest,sans-serif">?</text><path d="M205 52l22 60-8 6-22-60z" fill="#ffd067" stroke="#3a2230" stroke-width="4"/>',
+   listening:'<circle cx="112" cy="70" r="24" fill="#fff4de" stroke="#14303a" stroke-width="4"/><circle cx="168" cy="62" r="30" fill="#fff4de" stroke="#14303a" stroke-width="4"/><rect x="92" y="96" width="112" height="60" rx="10" fill="#ee5f4a" stroke="#14303a" stroke-width="4"/><path d="M204 112l36-16v52l-36-16z" fill="#fff4de" stroke="#14303a" stroke-width="4"/><circle cx="118" cy="126" r="10" fill="#fff4de"/><rect x="140" y="118" width="40" height="6" rx="3" fill="#fff4de"/>',
+   speech:'<rect x="100" y="36" width="82" height="130" rx="16" fill="#fff4de" stroke="#2a2a50" stroke-width="5"/><path d="M118 100v16M130 86v44M142 96v24M154 104v8M166 92v32" stroke="#6c6ce0" stroke-width="5" stroke-linecap="round"/><rect x="176" y="48" width="64" height="36" rx="14" fill="#2a2a50"/><path d="M190 66h36M198 60v12M208 58v16M218 62v8" stroke="#fff4de" stroke-width="4" stroke-linecap="round"/>'
+  };
+  return '<svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+f+s[k]+'</svg>';
+}
+VIEWS.skills=function(){
+  var now=svals(),days=SKP.months*30,fc=forecast(days);
+  var lvNow=levelOf(avgOf(now)),lvFc=levelOf(avgOf(fc));
+  var list=SKILLS.map(function(s){return '<div class="sk-line"><span>'+s.n+'</span><span>'+Math.round(now[s.k])+'% → <b>'+Math.round(fc[s.k])+'%</b></span></div>';}).join('');
+  var weakest=SKILLS.slice().sort(function(a,b){return now[a.k]-now[b.k];})[0];
+  var tiles=SKILLS.map(function(s){
+    var c=skillCount(s.k),inPlan=!!store.plan[s.k];
+    return '<article class="tile"><div class="art" style="background:'+s.bg+'">'+art(s.k,s.bg)+(inPlan?'<span class="tag in">В плане</span>':'')+'</div>'+
+     '<div class="tile-title"><h3>'+s.t+'</h3><button type="button" class="pm'+(inPlan?' minus':'')+'" data-act="planTog" data-k="'+s.k+'" aria-label="'+(inPlan?'Убрать из плана':'Добавить в план')+'">'+ic(inPlan?'minus':'plus',20)+'</button></div>'+
+     '<p>'+s.d+'</p><div class="cnt">'+c[0]+' из '+c[1]+' · '+c[2]+'<span class="meter"><i style="width:'+Math.round(Math.min(1,c[0]/Math.max(1,c[1]))*100)+'%"></i></span></div>'+
+     '<div class="tile-btns"><button type="button" class="btn" data-act="progTog" data-k="'+s.k+'">'+ic('dict',16)+' Программа</button><button type="button" class="btn fc" data-act="fcFocus" data-k="'+s.k+'">'+ic('chart',16)+' Прогноз</button></div>'+
+     (SKP.open[s.k]?'<div class="prog-list">'+s.prog.map(function(p){return '<span>• '+esc(p)+'</span>';}).join('')+'</div>':'')+'</article>';
+  }).join('');
+  return '<div class="sk-head"><div><h1>Навыки</h1><p class="lead">'+ic('gauge',16)+' Темп · '+tempoLabel(store.profile.tempo).toLowerCase()+' в день</p></div><button class="link" data-act="tempoOpen">Изменить темп</button></div>'+
+   '<div class="card sk-card"><div><h2>Английский через '+SKP.months+' '+plural(SKP.months,['месяц','месяца','месяцев'])+'</h2>'+
+   '<div class="seg" role="group">'+[1,3,6].map(function(m){return '<button type="button" data-act="months" data-v="'+m+'" aria-pressed="'+(SKP.months===m)+'">'+m+' '+(m===1?'месяц':'месяца').replace('месяца',m===6?'месяцев':'месяца')+'</button>';}).join('')+'</div>'+
+   '<div class="sk-list">'+list+'</div></div>'+
+   '<div><div class="legend"><span><i style="background:var(--lav)"></i>Сейчас ≈ '+lvNow+'</span><span><i style="background:var(--peach)"></i>Прогноз ≈ '+lvFc+'</span></div><div class="radar-wrap" style="margin:0 auto">'+radar({now:now,fc:fc,pct:false,focus:SKP.focus})+'</div></div></div>'+
+   '<div class="card focus-card"><div class="grow"><h3>Сильнее всего вырастет «'+esc(weakest.t)+'»</h3><p class="muted">Это самый низкий навык сейчас. Занимайся им чаще — и прогноз улучшится.</p></div><button class="btn peach" data-act="fcFocus" data-k="'+weakest.k+'">'+ic('chart',16)+' Увидеть в прогнозе</button></div>'+
+   '<div class="tiles">'+tiles+'</div>';
+};
+
+/* ==========================================================
+   СЛОВАРЬ
+   ========================================================== */
+var ds={tab:'sets',q:'',level:'all',set:'all',open:null,shown:0,filtered:[]};
+var QPAGE=60;
+function quizIds(skipped){
+  var out={};
+  store.quiz.answers.forEach(function(a,i){
+    var p=PLACE[i];if(!p||!p.w)return;
+    var w=BYEN[p.w.toLowerCase()];if(!w)return;
+    if(skipped?a.choice==null:a.choice!=null)out[w.id]=1;
+  });
+  return out;
+}
+function setsList(){
+  var l=[['all','Все наборы'],['quiz','Слова из квиза'],['quizskip','Не отметил в квизе']];
+  THEMES.forEach(function(t){l.push([t,t]);});
+  return l;
+}
+function dictFilter(){
+  var q=ds.q.trim().toLowerCase(),qa=ds.set==='quiz'?quizIds(false):ds.set==='quizskip'?quizIds(true):null;
+  var arr=WORDS.filter(function(w){
+    if(ds.tab==='mine'){var p=store.progress[w.id];if(!p||!p.work)return false;}
+    if(ds.level!=='all'&&w.level!==ds.level)return false;
+    if(ds.set!=='all'){if(qa){if(!qa[w.id])return false;}else if(w.theme!==ds.set)return false;}
+    if(q&&w._s.indexOf(q)<0)return false;
+    return true;
+  });
+  var own=[],rest=[];arr.forEach(function(w){(w.src==='own'||w.src==='imp'?own:rest).push(w);});
+  return own.reverse().concat(rest);
+}
+function rowHTML(w){
+  var p=peek(w.id),open=ds.open===w.id,user=w.src==='own'||w.src==='imp';
+  return '<div class="row'+(open?' open':'')+'" data-id="'+esc(w.id)+'">'+speakBtn(w.en)+
+   '<button type="button" class="row-main" data-act="row" data-id="'+esc(w.id)+'" aria-expanded="'+open+'"><span class="row-en">'+esc(w.en)+' <span class="badge">'+w.level+'</span>'+(user?'<span class="badge own">моё</span>':'')+'</span><span class="row-ru">'+esc(w.ru)+'</span></button>'+
+   '<div class="row-side"><span class="tag">'+esc(w.theme)+'</span>'+(p.work?'<span class="dots">'+[0,1,2,3,4].map(function(i){return '<i class="'+(i<p.box?'f':'')+'"></i>';}).join('')+'</span>':'')+'<span class="chev">'+ic('chev',18)+'</span></div>'+
+   '<div class="detail">'+(w.ipa?'<span class="ipa">'+esc(w.ipa)+'</span>':'')+
+   (w.ex?'<span class="ex">'+esc(w.ex)+'</span>'+(w.exRu?'<span class="muted">'+esc(w.exRu)+'</span>':'')+(EXC[w.id]&&EXC[w.id].ex===w.ex?'<span class="muted" style="font-size:13px">'+(EXC[w.id].src==='api'?'Пример из словаря dictionaryapi.dev':'Пример-шаблон (из словаря не найден)')+'</span>':''):'<span><button type="button" class="btn sm" data-act="findEx" data-id="'+esc(w.id)+'"'+(EX_BUSY[w.id]?' disabled':'')+'>'+(EX_BUSY[w.id]?'Ищу…':'Найти пример')+'</button></span>')+
+   '<span class="muted" style="font-size:13.5px">Набор: '+esc(w.theme)+' · ответов: '+p.seen+' · верно: '+p.ok+' · ошибок: '+p.bad+'</span>'+
+   '<div class="detail-actions"><button class="btn sm'+(p.work?'':' peach')+'" data-act="workTog" data-id="'+esc(w.id)+'">'+(p.work?'Убрать из «В работе»':'Добавить в работу')+'</button>'+
+   (user?'<button class="btn sm" data-act="wEdit" data-id="'+esc(w.id)+'">'+ic('edit',14)+' Изменить</button><button class="btn sm bad" data-act="wDel" data-id="'+esc(w.id)+'">'+ic('trash',14)+' Удалить</button>':'')+'</div></div></div>';
+}
+function renderDictList(){
+  var box=$('#dictList');if(!box)return;
+  ds.filtered=dictFilter();ds.shown=0;
+  var n=ds.filtered.length;
+  if(!n){
+    box.innerHTML=ds.tab==='mine'&&!workIds().length?'<div class="empty"><h2>Пока пусто</h2><p>Добавь слова из наборов кнопкой «Добавить в работу», создай своё слово — или просто начни тренировку: слова попадут сюда сами.</p></div>':'<div class="empty"><h2>Ничего не найдено</h2><p>Измени запрос или фильтры. Нужного слова нет? Добавь своё.</p></div>';
+    return;
+  }
+  box.innerHTML='<div class="count-note">Найдено: '+fmtN(n)+'</div><div id="rows"></div><div class="more" id="more"></div>';
+  appendRows();
+}
+function appendRows(){
+  var rows=$('#rows'),more=$('#more');if(!rows)return;
+  var chunk=ds.filtered.slice(ds.shown,ds.shown+QPAGE);
+  rows.insertAdjacentHTML('beforeend',chunk.map(rowHTML).join(''));
+  ds.shown+=chunk.length;
+  var left=ds.filtered.length-ds.shown;
+  more.innerHTML=left>0?'<button class="btn" data-act="dictMore">Показать ещё ('+fmtN(left)+')</button>':'';
+  if(left>0&&'IntersectionObserver' in window){
+    if(ds.io)ds.io.disconnect();
+    ds.io=new IntersectionObserver(function(es){if(es[0].isIntersecting){ds.io.disconnect();appendRows();}},{rootMargin:'400px'});
+    ds.io.observe(more);
+  }
+}
+VIEWS.dict=function(){
+  var sets=setsList();
+  return '<div class="dict-head"><div><h1>Словарь <button class="icon-btn" data-act="dictInfo" aria-label="О словаре" style="vertical-align:middle">'+ic('info',20)+'</button></h1><p class="lead">Слова и выражения · '+fmtN(WORDS.length)+'</p><div class="info-pop hidden" id="dInfo">Слова идут по уровням A1–C2 и темам. Нажми на слово, чтобы увидеть пример, и добавь его в «В работу» — тогда оно попадёт в повторение.</div></div>'+
+   '<svg class="box" viewBox="0 0 150 120" aria-hidden="true"><rect x="22" y="46" width="100" height="62" rx="10" fill="#e8553f"/><rect x="30" y="30" width="80" height="26" rx="4" fill="#fff0d8"/><rect x="38" y="22" width="26" height="14" rx="3" fill="#a79bf0"/><rect x="70" y="18" width="30" height="14" rx="3" fill="#f6a560"/><rect x="82" y="84" width="54" height="28" rx="4" fill="#f4e4c2" transform="rotate(-8 82 98)"/><circle cx="102" cy="98" r="7" fill="#e0b24a"/><rect x="40" y="108" width="80" height="6" rx="3" fill="#3a2a68" transform="rotate(-6 80 110)"/></svg></div>'+
+   '<div class="dtabs" role="tablist"><button class="dtab" role="tab" data-act="dTab" data-v="sets" aria-selected="'+(ds.tab==='sets')+'">Наборы<b>'+(sets.length-1)+'</b></button><button class="dtab" role="tab" data-act="dTab" data-v="mine" aria-selected="'+(ds.tab==='mine')+'">Мои слова<b>'+workCount()+'</b></button></div>'+
+   '<div class="search">'+ic('search',20)+'<input class="field" id="dSearch" type="search" placeholder="Слово, фраза или перевод" aria-label="Поиск" value="'+esc(ds.q)+'"></div>'+
+   '<div class="dtools"><div class="lvl-chips">'+[['all','Все']].concat(LEVELS.map(function(l){return [l,l];})).map(function(x){return '<button type="button" class="chip" data-act="dLevel" data-v="'+x[0]+'" aria-pressed="'+(ds.level===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>'+
+   '<div class="setrow"><select class="sel" id="dSet" aria-label="Набор">'+sets.map(function(s){return '<option value="'+esc(s[0])+'"'+(ds.set===s[0]?' selected':'')+'>'+esc(s[1])+'</option>';}).join('')+'</select><span class="grow"></span>'+
+   '<button class="btn sm" data-act="trainOpen" data-src="work">'+ic('cards',16).replace('cards','')+'Повторять</button><button class="btn sm" data-act="ieOpen">'+ic('upload',16)+' Импорт / экспорт</button><button class="btn sm peach" data-act="wAdd">'+ic('plus',16)+' Своё слово</button></div></div>'+
+   '<div id="dictList"></div>';
+};
+VIEWS.dict_mount=function(){renderDictList();};
+var searchTimer;
+
+/* ---------- добавление и правка слова ---------- */
+function themeOpts(sel){
+  var t=THEMES.slice();if(t.indexOf('Мои слова')<0)t.push('Мои слова');
+  return t.map(function(x){return '<option value="'+esc(x)+'"'+(x===sel?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'<option value="__new">＋ Новая тема…</option>';
+}
+function wordModal(id){
+  var ed=id?store.words.filter(function(w){return w.id===id;})[0]:null;
+  openModal();
+  setModal('<h2>'+(ed?'Изменить слово':'Своё слово')+'</h2><form class="form" id="wordForm" autocomplete="off" data-id="'+esc(id||'')+'">'+
+   '<label>Слово или фраза *<input class="field" name="en" required maxlength="120" value="'+esc(ed?ed.en:'')+'" autocapitalize="off" spellcheck="false"></label>'+
+   '<label>Перевод *<input class="field" name="ru" required maxlength="200" value="'+esc(ed?ed.ru:'')+'"></label>'+
+   '<label>Транскрипция<input class="field" name="ipa" maxlength="80" value="'+esc(ed?ed.ipa:'')+'" placeholder="/ˈsʌmθɪŋ/"></label>'+
+   '<label>Уровень<select class="sel" name="level">'+LEVELS.map(function(l){return '<option'+((ed?ed.level:'B1')===l?' selected':'')+'>'+l+'</option>';}).join('')+'</select></label>'+
+   '<label class="full">Пример<input class="field" name="ex" maxlength="240" value="'+esc(ed?ed.ex:'')+'" spellcheck="false"></label>'+
+   '<label class="full">Перевод примера<input class="field" name="exRu" maxlength="240" value="'+esc(ed?ed.exRu:'')+'"></label>'+
+   '<label>Тема<select class="sel" name="theme" id="fTheme">'+themeOpts(ed?ed.theme:(ds.set!=='all'&&THEMES.indexOf(ds.set)>-1?ds.set:'Мои слова'))+'</select></label>'+
+   '<label class="hidden" id="fNew">Название новой темы<input class="field" name="newTheme" maxlength="40"></label>'+
+   '<div class="full row-btns"><button class="btn peach" type="submit">Сохранить</button><button type="button" class="btn" data-act="mclose">Отмена</button></div></form>');
+}
+function submitWord(form){
+  var g=function(n){return (form.elements[n].value||'').trim();};
+  var en=g('en'),ru=g('ru'),id=form.dataset.id;
+  if(!en||!ru){toast('Заполни слово и перевод');return;}
+  var theme=form.elements.theme.value;
+  if(theme==='__new'){theme=g('newTheme');if(!theme){toast('Назови новую тему');return;}}
+  var ipa=g('ipa');if(ipa&&!/^(\/.*\/|\[.*\])$/.test(ipa))ipa='/'+ipa+'/';
+  var k=en.toLowerCase()+'|'+ru.toLowerCase();
+  var dup=WORDS.some(function(w){return w.en.toLowerCase()+'|'+w.ru.toLowerCase()===k&&w.id!==id;});
+  if(dup){toast('Такое слово уже есть в словаре');return;}
+  var rec={en:en,ru:ru,ipa:ipa,level:g('level')||'B1',theme:theme,ex:g('ex'),exRu:g('exRu'),own:true};
+  if(id){var it=store.words.filter(function(w){return w.id===id;})[0];if(it)Object.assign(it,rec);toast('Слово обновлено');}
+  else{rec.id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);store.words.push(rec);setWork(rec.id,true);toast('Слово добавлено и поставлено в работу');}
+  save();buildWords();closeModal();renderView(false);
+}
+function deleteWord(id){
+  var w=BYID[id];if(!w)return;
+  if(!confirm('Удалить «'+w.en+'» из словаря?'))return;
+  store.words=store.words.filter(function(x){return x.id!==id;});
+  delete store.progress[id];save();buildWords();renderView(false);toast('Слово удалено');
+}
+
+/* ---------- импорт / экспорт JSON и CSV ---------- */
+/* ALIAS перенесён выше, в блок авто-уровня (рядом с mk) */
+function canon(k){
+  var n=String(k).toLowerCase().replace(/[^a-zа-яё0-9_]/g,'');
+  for(var c in ALIAS){if(ALIAS[c].indexOf(n)>-1)return c;}
+  return null;
+}
+function parseCSV(t){
+  if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);
+  var first=t.split(/\r?\n/,1)[0],del=',';
+  [';','\t'].forEach(function(d){if(first.split(d).length>first.split(del).length)del=d;});
+  var rows=[],row=[],cur='',q=false;
+  for(var i=0;i<t.length;i++){
+    var c=t[i];
+    if(q){
+      if(c==='"'){if(t[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;
+    }else if(c==='"')q=true;
+    else if(c===del){row.push(cur);cur='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(cur);cur='';if(row.length>1||row[0]!=='')rows.push(row);row=[];}
+    else cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  if(!rows.length)return [];
+  var head=rows[0].map(canon),hasHead=head.indexOf('en')>-1&&head.indexOf('ru')>-1;
+  var cols=hasHead?head:['en','ru','level','theme','ipa','ex','exRu'];
+  return (hasHead?rows.slice(1):rows).map(function(r){var o={};cols.forEach(function(c,i){if(c&&r[i]!=null)o[c]=r[i];});return o;});
+}
+function parseJSONWords(t){
+  var d=JSON.parse(t);
+  if(!Array.isArray(d))d=d.words||d.items||d.data||[];
+  return d.map(function(o){var r={};Object.keys(o).forEach(function(k){var c=canon(k);if(c)r[c]=o[k];});return r;});
+}
+function importRows(rows,work){
+  var added=0,dup=0,bad=0;
+  rows.forEach(function(o){
+    var w=mk(o,'imp');
+    if(!w){bad++;return;}
+    var k=w.en.toLowerCase()+'|'+w.ru.toLowerCase();
+    if(SEEN[k]||BYID[w.id]){dup++;return;}
+    SEEN[k]=1;BYID[w.id]=w;
+    store.words.push({id:w.id,en:w.en,ru:w.ru,ipa:w.ipa,level:w.level,theme:w.theme,ex:w.ex,exRu:w.exRu});
+    if(work)setWork(w.id,true);
+    added++;
+  });
+  save();buildWords();
+  return {added:added,dup:dup,bad:bad};
+}
+function wordOut(w){return {en:w.en,ru:w.ru,level:w.level,theme:w.theme,ipa:w.ipa,ex:w.ex,exRu:w.exRu};}
+function csvCell(s){s=String(s==null?'':s);return /[",\n\r;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
+function toCSV(arr){
+  return '\ufeff'+['en','ru','level','theme','ipa','ex','exRu'].join(',')+'\n'+arr.map(function(o){return ['en','ru','level','theme','ipa','ex','exRu'].map(function(k){return csvCell(o[k]);}).join(',');}).join('\n');
+}
+function ieModal(){
+  openModal();
+  var mine=store.words.length;
+  setModal('<h2>Импорт и экспорт словаря</h2><p class="lead">Файлы JSON и CSV. Поля: en, ru, level (A1–C2), theme, ipa, ex, exRu. Нужны только en и ru. Дубли пропускаются.</p>'+
+   '<div class="stack"><div class="report"><b>Импорт</b><div class="stack" style="margin-top:10px"><input type="file" id="ieFile" accept=".json,.csv,.txt,application/json,text/csv" class="field"><label class="row-btns" style="align-items:center"><input type="checkbox" id="ieWork" style="width:20px;height:20px;accent-color:var(--peach)"> <span>сразу поставить в «Мои слова»</span></label><div id="ieRes" class="note">Выбери файл — импорт начнётся сразу. Большие словари (10 000+) загружаются за пару секунд.</div></div></div>'+
+   '<div class="report"><b>Экспорт</b><div class="row-btns" style="margin-top:10px"><button class="btn sm" data-act="exp" data-w="mine" data-f="json">Мои слова · JSON ('+mine+')</button><button class="btn sm" data-act="exp" data-w="mine" data-f="csv">Мои слова · CSV</button><button class="btn sm" data-act="exp" data-w="all" data-f="json">Весь словарь · JSON ('+fmtN(WORDS.length)+')</button><button class="btn sm" data-act="exp" data-w="all" data-f="csv">Весь словарь · CSV</button></div></div>'+
+   (mine?'<button class="btn sm bad" data-act="impClear">Удалить все импортированные и свои слова ('+mine+')</button>':'')+'</div>');
+}
+function handleImportFile(file){
+  var res=$('#ieRes');res.textContent='Читаю файл…';
+  var r=new FileReader();
+  r.onload=function(){
+    setTimeout(function(){
+      try{
+        var txt=String(r.result),isJson=/\.json$/i.test(file.name)||/^\s*[\[{]/.test(txt);
+        var rows=isJson?parseJSONWords(txt):parseCSV(txt);
+        var out=importRows(rows,$('#ieWork').checked);
+        res.innerHTML='<b style="color:var(--good)">Готово.</b> Добавлено: '+fmtN(out.added)+' · дублей пропущено: '+fmtN(out.dup)+' · ошибок: '+fmtN(out.bad);
+        renderView(false);
+      }catch(e){res.innerHTML='<b style="color:var(--bad)">Не удалось разобрать файл.</b> Проверь формат JSON или CSV.';}
+    },30);
+  };
+  r.onerror=function(){res.textContent='Не удалось прочитать файл';};
+  r.readAsText(file,'utf-8');
+}
+
+/* ==========================================================
+   ПРАКТИКА: Shadowing + Кино по уровню
+   ========================================================== */
+var PR={lvl:'A1'};
+function shDur(t){return t[4].length*12;}
+VIEWS.practice=function(){
+  var shs=SHADOW.map(function(t){
+    var d=shDur(t);
+    return '<div class="sh-item"><span class="sh-ico" style="background:'+t[3]+'">'+(t[2]==='A1'?'W':'A?')+'</span><div><h3>'+esc(t[1])+'</h3><small>'+t[2]+' · 0:'+pad(d)+' · '+t[4].length+' '+plural(t[4].length,['фраза','фразы','фраз'])+(store.shadow.done[t[0]]?' · пройдено':'')+'</small></div><button class="round sm" style="width:46px;height:46px" data-act="shOpen" data-id="'+t[0]+'" aria-label="Открыть '+esc(t[1])+'">'+ic('play',20)+'</button></div>';
+  }).join('');
+  var mv=MOVIES.filter(function(m){return m[2]===PR.lvl;}).map(function(m){
+    return '<button type="button" class="movie" data-act="mvOpen" data-id="'+m[0]+'"><span class="poster" style="background:linear-gradient(160deg,'+m[3]+',#2a2a3a 130%)"><span class="lv-tag">'+m[2]+'</span>'+esc(m[1])+'</span><span class="t">'+esc(m[1])+(store.movies.notes[m[0]]||store.movies.files[m[0]]?' ·&nbsp;'+'✎':'')+'</span></button>';
+  }).join('');
+  return '<h1>Практика</h1><div class="prac"><section class="card shadow-card"><div class="shadow-top"><div><h2>Shadowing</h2><p>Слушай фразу, повторяй вслух в своём темпе.</p><button class="btn peach" data-act="shFirst">К темам '+ic('right',18)+'</button></div>'+
+   '<svg class="cassette" viewBox="0 0 200 130" aria-hidden="true"><g transform="rotate(-12 100 65)"><rect x="12" y="14" width="176" height="104" rx="14" fill="#a79bf0" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><rect x="26" y="26" width="148" height="48" rx="8" fill="#f6ecd6"/><rect x="26" y="36" width="148" height="8" fill="#f1894f"/><rect x="26" y="48" width="148" height="5" fill="#e8553f"/><circle cx="64" cy="94" r="14" fill="#2b2650"/><circle cx="136" cy="94" r="14" fill="#2b2650"/><circle cx="64" cy="94" r="6" fill="#f6ecd6"/><circle cx="136" cy="94" r="6" fill="#f6ecd6"/><rect x="84" y="84" width="32" height="20" rx="4" fill="#cfc8ff"/></g></svg></div>'+shs+'<div class="sh-item" style="grid-template-columns:1fr"><small>Фразы SuliEnglish · озвучка через голос твоего браузера</small></div></section>'+
+   '<section><div class="movies-head"><h2>Кино по уровню</h2><span class="muted">Каталог · '+PR.lvl+'</span></div><p class="lead">Открой фильм и потренируй слух на трёх репликах по его теме.</p>'+
+   '<div class="chips" style="margin-top:14px">'+LEVELS.map(function(l){return '<button type="button" class="chip sm" data-act="mvLvl" data-v="'+l+'" aria-pressed="'+(PR.lvl===l)+'">'+l+'</button>';}).join('')+'</div>'+
+   '<div class="movie-grid">'+mv+'</div></section></div>'+
+   '<div class="card trainer-card"><div class="grow"><h2>Тренажёр слов</h2><p class="lead">Карточки, выбор, ввод и аудирование. Сессия на 10, 25, 50 или 100 заданий, интервальное повторение.</p></div><button class="btn peach" data-act="trainOpen">Начать тренировку</button></div>';
+};
+
+/* ---------- Shadowing ---------- */
+var SH=null;
+function shCleanup(){if(SH){clearTimeout(SH.tm);}if(synth)try{synth.cancel();}catch(e){}SH=null;}
+function openShadow(id){
+  var t=SHADOW.filter(function(x){return x[0]===id;})[0];if(!t)return;
+  SH={t:t,i:0,rate:0.85,played:false,t0:Date.now(),tm:null,done:0,tr:true};
+  openModal(shCleanup);renderShadow();
+}
+function renderShadow(){
+  if(!SH)return;
+  var t=SH.t,ph=t[4];
+  if(SH.i>=ph.length){
+    var el=Math.round((Date.now()-SH.t0)/1000);
+    store.shadow.done[t[0]]=(store.shadow.done[t[0]]||0)+ph.length;save();
+    setModal('<h2>Тема пройдена</h2><p class="lead">'+esc(t[1])+' · '+ph.length+' '+plural(ph.length,['фраза','фразы','фраз'])+' · '+Math.floor(el/60)+':'+pad(el%60)+'</p><div class="row-btns" style="margin-top:20px"><button class="btn peach" data-act="shAgain" data-id="'+t[0]+'">Ещё раз</button><button class="btn" data-act="mclose">Закрыть</button></div>');
+    return;
+  }
+  var p=ph[SH.i];
+  setModal('<div class="muted">'+esc(t[1])+' · '+t[2]+' · фраза '+(SH.i+1)+' из '+ph.length+'</div><div class="meter" style="margin-top:8px"><i style="width:'+Math.round(SH.i/ph.length*100)+'%"></i></div>'+
+   '<div class="sh-text">'+esc(p[0])+'</div>'+(SH.tr?'<p class="muted" style="text-align:center">'+esc(p[1])+'</p>':'')+
+   '<div class="turn" aria-hidden="true"><i id="turnBar"></i></div><p class="hint" id="turnTxt" style="text-align:center;min-height:22px">Нажми «Слушать», затем повтори вслух.</p>'+
+   '<div class="actions"><button class="btn" data-act="shPlay">'+ic('speaker',18)+' Слушать</button><button class="btn peach" data-act="shNext"'+(SH.played?'':' disabled')+' id="shNext">Дальше '+ic('right',18)+'</button></div>'+
+   '<div class="row-btns" style="justify-content:center;margin-top:18px">'+[[0.7,'Медленно'],[0.85,'Обычно'],[1,'Быстро']].map(function(r){return '<button type="button" class="chip sm" data-act="shRate" data-v="'+r[0]+'" aria-pressed="'+(SH.rate===r[0])+'">'+r[1]+'</button>';}).join('')+'<button type="button" class="chip sm" data-act="shTr" aria-pressed="'+SH.tr+'">Перевод</button></div>');
+}
+function shPlay(){
+  if(!SH)return;
+  var p=SH.t[4][SH.i],bar=$('#turnBar'),txt=$('#turnTxt');
+  clearTimeout(SH.tm);
+  if(bar){bar.style.transition='none';bar.style.width='0';}
+  if(txt)txt.textContent='Слушай…';
+  speak(p[0],SH.rate,function(){
+    if(!SH)return;
+    SH.played=true;
+    var nb=$('#shNext');if(nb)nb.disabled=false;
+    var words=p[0].split(' ').length,dur=Math.max(2200,(words*480+900)/SH.rate);
+    if(txt)txt.textContent='Твоя очередь: повтори фразу вслух.';
+    if(bar){bar.style.transition='width '+dur+'ms linear';requestAnimationFrame(function(){bar.style.width='100%';});}
+    SH.tm=setTimeout(function(){var tt=$('#turnTxt');if(tt)tt.textContent='Хорошо. Повтори ещё раз или переходи дальше.';},dur);
+  });
+}
+function shNext(){
+  if(!SH||!SH.played)return;
+  clearTimeout(SH.tm);
+  store.shadow.done[SH.t[0]]=store.shadow.done[SH.t[0]]||0;
+  addXp('pron',0.6);addXp('speech',0.4);addXp('listening',0.15);track('shadow',20);save();sfx(true);
+  SH.i++;SH.played=false;renderShadow();
+  if(SH&&SH.i<SH.t[4].length)setTimeout(shPlay,250);
+}
+
+/* ---------- Кино по уровню ---------- */
+function idb(){return new Promise(function(res,rej){try{var r=indexedDB.open('suli-media',1);r.onupgradeneeded=function(){r.result.createObjectStore('f');};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};}catch(e){rej(e);}});}
+function idbPut(k,v){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('f','readwrite');t.objectStore('f').put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error);};});});}
+function idbGet(k){return idb().then(function(db){return new Promise(function(res,rej){var q=db.transaction('f').objectStore('f').get(k);q.onsuccess=function(){res(q.result);};q.onerror=function(){rej(q.error);};});});}
+function idbDel(k){return idb().then(function(db){return new Promise(function(res,rej){var t=db.transaction('f','readwrite');t.objectStore('f').delete(k);t.oncomplete=res;t.onerror=function(){rej(t.error);};});});}
+var MV=null,mvUrl=null;
+function mvCleanup(){if(mvUrl){URL.revokeObjectURL(mvUrl);mvUrl=null;}if(synth)try{synth.cancel();}catch(e){}MV=null;}
+function openMovie(id){
+  var m=MOVIES.filter(function(x){return x[0]===id;})[0];if(!m)return;
+  MV=m;openModal(mvCleanup);renderMovie();
+  if(store.movies.files[id])loadMovieFile(id);
+}
+function renderMovie(){
+  var m=MV,done=store.movies.lines[m[0]]||{};
+  setModal('<div class="row-btns" style="align-items:center"><span class="badge">'+m[2]+'</span><span class="muted">Кино по уровню</span></div><h2 style="margin-top:8px">'+esc(m[1])+'</h2><p class="lead">Послушай реплику, напиши, что услышал, и проверь себя.</p>'+
+   '<div class="stack">'+m[4].map(function(l,i){
+     return '<div class="report" data-line="'+i+'"><div class="row-btns" style="align-items:center">'+speakBtn(l,'','Послушать реплику '+(i+1))+'<b>Реплика '+(i+1)+'</b>'+(done[i]?'<span class="badge" style="background:#173126;color:var(--good)">верно</span>':'')+'</div><div class="type-row" style="margin-top:10px"><input class="field" id="ml'+i+'" placeholder="Что ты услышал?" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn sm peach" data-act="mlCheck" data-i="'+i+'">Проверить</button></div><div class="note" id="mlr'+i+'" style="margin-top:8px"></div></div>';
+   }).join('')+'</div>'+
+   '<div class="stack"><b>Своя заметка</b><textarea class="field" id="mvNote" placeholder="Заметка к фильму: что посмотреть, какие слова выписать…">'+esc(store.movies.notes[m[0]]||'')+'</textarea>'+
+   '<b>Свой аудио- или видеофайл</b><input type="file" id="mvFile" accept="audio/*,video/*" class="field"><div id="mvPlayer"></div>'+
+   '<div class="row-btns"><button class="btn peach" data-act="mvSave">Сохранить заметку</button>'+(store.movies.files[m[0]]?'<button class="btn bad" data-act="mvFileDel">Убрать файл</button>':'')+'</div></div>');
+}
+function checkLine(i){
+  var l=MV[4][i],inp=$('#ml'+i),res=$('#mlr'+i);if(!inp||!inp.value.trim())return;
+  var ok=norm(inp.value)===norm(l);
+  res.innerHTML=ok?'<b style="color:var(--good)">Верно.</b> '+esc(l):'<b style="color:var(--bad)">Не совсем.</b> Правильно: '+esc(l);
+  var d=store.movies.lines[MV[0]]||(store.movies.lines[MV[0]]={});
+  if(ok&&!d[i]){d[i]=true;}
+  addXp('listening',ok?0.7:0.15);addXp('vocab',ok?0.1:0);track('movie',25);save();sfx(ok);
+}
+function loadMovieFile(id){
+  idbGet(id).then(function(f){
+    if(!f||!MV||MV[0]!==id)return;
+    if(mvUrl)URL.revokeObjectURL(mvUrl);mvUrl=URL.createObjectURL(f);
+    var box=$('#mvPlayer');if(!box)return;
+    box.innerHTML=f.type.indexOf('video')===0?'<video class="player" controls src="'+mvUrl+'"></video>':'<audio class="player" controls src="'+mvUrl+'"></audio>';
+  }).catch(function(){});
+}
+
+/* ==========================================================
+   ПРОФИЛЬ
+   ========================================================== */
+function startLabel(){
+  var d=new Date(store.profile.start);
+  return 'В SuliEnglish с '+d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+}
+function totalPractice(){
+  var days=0,sec=0;Object.keys(store.days).forEach(function(k){if(store.days[k].n>0){days++;sec+=store.days[k].sec;}});
+  return {days:days,sec:sec};
+}
+VIEWS.profile=function(){
+  var p=store.profile,tp=totalPractice(),wc=workCount();
+  var sv=new Date(store.saved||Date.now());
+  return '<div class="prof-top"><div class="prof-id"><span class="ava big">'+esc((p.nick||'Г').charAt(0).toUpperCase())+'</span><div><h1>'+esc(p.nick)+' <button class="icon-btn" data-act="profEdit" aria-label="Изменить профиль">'+ic('edit',20)+'</button></h1>'+(p.email?'<div>'+esc(p.email)+'</div>':'')+'<div class="muted">'+startLabel()+'</div></div></div></div>'+
+   '<div class="prof-grid"><section class="card work-card"><div class="big">В работе · '+wc+'</div><p class="muted" style="margin-top:4px">Карточки, которые ещё предстоит закрепить на повторе.</p>'+
+   '<div class="row-btns" style="margin-top:16px"><button class="btn peach sm" data-act="trainOpen" data-src="work">Повторять</button><a class="btn sm" href="#/dict">Открыть словарь</a></div>'+
+   '<button class="hist" data-act="histOpen"><span><b>История практики</b><small>'+tp.days+' '+plural(tp.days,['день','дня','дней'])+' · '+mins(tp.sec)+' мин практики</small></span>'+ic('right',20)+'</button></section>'+
+   '<section class="plist"><h2>Твоя практика</h2>'+
+   '<button class="prow" data-act="firstOpen"><span class="l">'+ic('chat',22)+'Первые фразы</span><span class="r">'+ic('right',20)+'</span></button>'+
+   '<button class="prow" data-act="reportOpen"><span class="l">'+ic('chart',22)+'Отчёт за неделю</span><span class="r">В воскресенье '+ic('right',20)+'</span></button>'+
+   '<button class="prow" data-act="tempoOpen"><span class="l">'+ic('gauge',22)+'Темп тренировок</span><span class="r">'+tempoLabel(p.tempo)+' в день '+ic('right',20)+'</span></button>'+
+   '<div class="prow"><span class="l">'+ic('vol',22)+'Звук при ответе</span><button class="sw" role="switch" aria-checked="'+p.sound+'" data-act="soundTog" aria-label="Звук при ответе"></button></div>'+
+   '<button class="prow" data-act="ieOpen"><span class="l">'+ic('upload',22)+'Импорт и экспорт словаря</span><span class="r">JSON · CSV '+ic('right',20)+'</span></button>'+
+   '<button class="prow" data-act="bkExport"><span class="l">'+ic('down',22)+'Резервная копия: скачать</span><span class="r">'+ic('right',20)+'</span></button>'+
+   '<button class="prow" data-act="bkImport"><span class="l">'+ic('upload',22)+'Резервная копия: загрузить</span><span class="r">'+ic('right',20)+'</span></button>'+
+   '<input type="file" id="bkFile" accept=".json,application/json" class="hidden">'+
+   '<button class="prow" data-act="resetOpen"><span class="l" style="color:var(--bad)">'+ic('trash',22)+'Сброс данных</span><span class="r">'+ic('right',20)+'</span></button>'+
+   '<p class="saved">Сохранено в этом браузере · '+pad(sv.getHours())+':'+pad(sv.getMinutes())+'</p></section></div>';
+};
+
+/* ---------- окна профиля ---------- */
+function tempoModal(){openModal();setModal('<h2>Темп тренировок</h2><p class="lead">Сколько минут в день ты готов заниматься? От этого зависят план дня и прогноз.</p><div class="stack">'+tempoBtns()+'</div>');}
+function histModal(){
+  var keys=Object.keys(store.days).filter(function(k){return store.days[k].n>0;}).sort().reverse().slice(0,30);
+  openModal();
+  setModal('<h2>История практики</h2>'+(keys.length?'<div style="margin-top:12px">'+keys.map(function(k){var d=store.days[k];return '<div class="kv"><span>'+new Date(k+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',weekday:'short'})+'</span><span>'+d.n+' '+plural(d.n,['ответ','ответа','ответов'])+' · '+Math.max(1,mins(d.sec))+' мин</span></div>';}).join('')+'</div>':'<p class="lead">Пока пусто. Пройди любое задание — и день появится здесь.</p>'));
+}
+function reportModal(){
+  var bars='',tot=0,sec=0,act=0,gains={};
+  for(var i=6;i>=0;i--){
+    var k=dayKey(-i),d=store.days[k]||{n:0,sec:0},dt=new Date();dt.setDate(dt.getDate()-i);
+    tot+=d.n;sec+=d.sec;if(d.n)act++;
+    var l=store.xpLog[k]||{};Object.keys(l).forEach(function(s){gains[s]=(gains[s]||0)+l[s];});
+    bars+='<div><i style="height:'+Math.min(100,Math.round(d.sec/60*3))+'%"></i><span>'+dt.toLocaleDateString('ru-RU',{weekday:'short'})+'</span></div>';
+  }
+  var best=SKILLS.slice().sort(function(a,b){return (gains[b.k]||0)-(gains[a.k]||0);})[0];
+  openModal();
+  setModal('<h2>Отчёт за неделю</h2><p class="lead">Последние 7 дней</p><div class="bars">'+bars+'</div>'+
+   '<div style="margin-top:14px"><div class="kv"><span>Ответов и заданий</span><span>'+tot+'</span></div><div class="kv"><span>Минут практики</span><span>'+mins(sec)+'</span></div><div class="kv"><span>Активных дней</span><span>'+act+' из 7</span></div><div class="kv"><span>Выросло больше всего</span><span>'+(tot&&(gains[best.k]||0)>0?esc(best.t)+' +'+(gains[best.k]).toFixed(1)+'%':'пока нет данных')+'</span></div></div>');
+}
+function firstModal(){
+  var log=store.scenes.log.slice().reverse().slice(0,30);
+  openModal();
+  setModal('<h2>Первые фразы</h2>'+(log.length?'<p class="lead">Сцены, которые ты уже разобрал.</p><div class="stack">'+log.map(function(x){var s=SCENES[x.i];return '<div class="rev '+(x.ok?'ok':'no')+'"><b>'+esc(s[1])+'</b><small>'+esc(s[5])+'</small></div>';}).join('')+'</div>':'<p class="lead">Пока пусто. Ответь на сцену дня на главной — и фраза появится здесь.</p><div class="row-btns" style="margin-top:16px"><a class="btn peach" href="#/home" data-act="mclose">К первой миссии</a></div>'));
+}
+function profModal(){
+  var p=store.profile;openModal();
+  setModal('<h2>Профиль</h2><form class="form" id="profForm" autocomplete="off"><label class="full">Ник<input class="field" name="nick" maxlength="30" value="'+esc(p.nick)+'" required></label><label class="full">Почта или метка<input class="field" name="email" maxlength="60" value="'+esc(p.email)+'" placeholder="name@example.com"></label><div class="full row-btns"><button class="btn peach" type="submit">Сохранить</button><button type="button" class="btn" data-act="mclose">Отмена</button></div></form>');
+}
+function resetModal(){
+  openModal();
+  setModal('<h2>Сброс данных</h2><p class="lead">Выбери, что удалить. Это нельзя отменить — сначала скачай резервную копию.</p><div class="stack"><button class="btn bad" data-act="resetProgress">Сбросить только прогресс и историю</button><button class="btn bad" data-act="resetAll">Удалить всё, включая свои слова</button></div>');
+}
+
+/* ==========================================================
+   ДИАЛОГИ
+   ========================================================== */
+var modal=$('#modal'),trDlg=$('#trainer'),modalClose=null;
+function openModal(onClose){
+  modalClose=onClose||null;
+  if(!modal.open){if(typeof modal.showModal==='function')modal.showModal();else modal.setAttribute('open','');}
+}
+function setModal(html){$('#modalBody').innerHTML=html;}
+function closeModal(){if(typeof modal.close==='function')modal.close();else{modal.removeAttribute('open');modal.dispatchEvent(new Event('close'));}}
+modal.addEventListener('close',function(){var f=modalClose;modalClose=null;if(f)f();PQ=null;renderView(false);});
+modal.addEventListener('click',function(e){if(e.target===modal)closeModal();});
+trDlg.addEventListener('click',function(e){if(e.target===trDlg)closeTrainer();});
+trDlg.addEventListener('close',function(){T=null;if(synth)try{synth.cancel();}catch(e){}renderView(false);});
+
+/* ==========================================================
+   ТРЕНАЖЁР СЛОВ: карточки, выбор, ввод, аудирование, грамматика
+   ========================================================== */
+var T=null;
+var TMODES=[['mix','Микс'],['cards','Карточки'],['en-ru','Выбор перевода'],['ru-en','Выбор слова'],['type','Ввод'],['listen','Аудирование'],['grammar','Грамматика']];
+function openTrainer(preset){
+  T={cfg:Object.assign({},store.trainer,preset||{}),stage:'setup'};
+  renderTrainer();
+  if(!trDlg.open){if(typeof trDlg.showModal==='function')trDlg.showModal();else trDlg.setAttribute('open','');}
+}
+function closeTrainer(){if(typeof trDlg.close==='function')trDlg.close();else{trDlg.removeAttribute('open');trDlg.dispatchEvent(new Event('close'));}}
+function trainerPool(cfg){
+  var now=Date.now();
+  return WORDS.filter(function(w){
+    if(cfg.level!=='all'&&w.level!==cfg.level)return false;
+    if(cfg.theme!=='all'&&w.theme!==cfg.theme)return false;
+    var p=store.progress[w.id];
+    if(cfg.source==='work')return !!(p&&p.work);
+    if(cfg.source==='new')return !p||p.seen===0;
+    return true;
+  });
+}
+function pickIds(cfg){
+  var now=Date.now(),pool=trainerPool(cfg),due=[],fresh=[],rest=[];
+  pool.forEach(function(w){
+    var p=store.progress[w.id];
+    if(!p||p.seen===0)fresh.push(w);
+    else if(p.work&&p.due<=now)due.push(w);
+    else rest.push(w);
+  });
+  due.sort(function(a,b){return peek(a.id).box-peek(b.id).box;});
+  rest.sort(function(a,b){return peek(a.id).due-peek(b.id).due;});
+  var order;
+  if(cfg.source==='new')order=shuffle(fresh);
+  else if(cfg.source==='work')order=due.concat(rest);
+  else order=due.concat(shuffle(fresh),rest);
+  return order.slice(0,cfg.size).map(function(w){return w.id;});
+}
+function seg(label,key,list,cur){
+  return '<div class="setup-g"><b>'+label+'</b><div class="chips">'+list.map(function(x){return '<button type="button" class="chip sm" data-act="tSet" data-k="'+key+'" data-v="'+esc(x[0])+'" aria-pressed="'+(String(cur)===String(x[0]))+'">'+esc(x[1])+'</button>';}).join('')+'</div></div>';
+}
+function setupHTML(){
+  var c=T.cfg,n=c.mode==='grammar'?GRAMMAR.length:trainerPool(c).length;
+  var due=trainerPool(Object.assign({},c,{source:'all'})).filter(function(w){var p=store.progress[w.id];return p&&p.work&&p.due<=Date.now();}).length;
+  return '<h2>Тренажёр слов</h2><p class="lead">К повторению сейчас: '+due+' · в работе: '+workCount()+'</p>'+
+   seg('Режим','mode',TMODES,c.mode)+
+   seg('Размер сессии','size',[[10,'10'],[25,'25'],[50,'50'],[100,'100']],c.size)+
+   (c.mode==='grammar'?'':seg('Какие слова','source',[['smart','Умный выбор'],['work','Мои слова'],['new','Новые']],c.source))+
+   (c.mode==='grammar'?'':'<div class="setup-g"><b>Тема и уровень</b><div class="row-btns"><select class="sel" id="tTheme" style="flex:1;min-width:180px"><option value="all">Все темы</option>'+THEMES.map(function(t){return '<option value="'+esc(t)+'"'+(c.theme===t?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select><select class="sel" id="tLevel" style="flex:1;min-width:120px"><option value="all">Все уровни</option>'+LEVELS.map(function(l){return '<option'+(c.level===l?' selected':'')+'>'+l+'</option>';}).join('')+'</select></div></div>')+
+   '<div class="actions" style="justify-content:flex-start;margin-top:26px"><button class="btn peach" data-act="tStart"'+(n?'':' disabled')+'>Начать · '+Math.min(c.size,c.mode==='grammar'?c.size:n)+' '+(c.mode==='grammar'?'заданий':plural(Math.min(c.size,n),['слово','слова','слов']))+'</button></div>'+
+   (n?'':'<p class="note" style="margin-top:10px">Под такие условия слов нет. Смени источник, тему или уровень.</p>');
+}
+function renderTrainer(){
+  var b=$('#trainerBody');
+  if(!T)return;
+  if(T.stage==='setup'){b.innerHTML=setupHTML();return;}
+  if(T.stage==='done'){
+    var tot=T.total,pct=tot?Math.round(T.ok/tot*100):0;
+    var wrongs=T.wrong.map(function(it){
+      if(it.kind==='g'){var g=GRAMMAR[it.gi];return '<div><span>'+esc(g[0])+'</span><span>'+esc(g[1][g[2]])+'</span></div>';}
+      var w=BYID[it.id];return w?'<div><span>'+esc(w.en)+'</span><span>'+esc(w.ru)+'</span></div>':'';
+    }).join('');
+    b.innerHTML='<h2 style="text-align:center">Сессия завершена</h2><div class="score">'+T.ok+'<i>/'+tot+'</i></div><p class="lead" style="text-align:center">'+(pct===100?'Без единой ошибки.':pct>=70?'Хороший результат.':pct>=40?'Неплохо, есть что повторить.':'Эти слова вернутся к тебе раньше.')+' · '+Math.max(1,Math.round((Date.now()-T.t0)/60000))+' мин</p>'+
+      (wrongs?'<div class="mist">'+wrongs+'</div>':'')+'<div class="actions"><button class="btn peach" data-act="tAgainSession">Ещё сессия</button><button class="btn" data-act="tSetup">Настройки</button><button class="btn" data-act="tclose">Закрыть</button></div>';
+    return;
+  }
+  if(T.cfg.mode==='cards')return renderCardRun();
+  var it=T.items[T.i];
+  if(!it){T.stage='done';return renderTrainer();}
+  var head='<div class="t-head"><span>'+(T.i+1)+' из '+T.total+'</span><div class="meter"><i style="width:'+Math.round(T.i/T.total*100)+'%"></i></div></div>';
+  var prompt,main,ans;
+  if(it.kind==='g'){
+    var g=GRAMMAR[it.gi];
+    if(!it.opts){it.opts=shuffle(g[1].map(function(o,i){return {t:o,c:i===g[2]};}));}
+    prompt='Выбери верную форму';main='<div class="sentence">'+esc(g[0])+'</div>';
+    ans='<div class="t-opts">'+it.opts.map(function(o,i){return '<button type="button" class="opt" data-act="tOpt" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span>'+esc(o.t)+'</span></button>';}).join('')+'</div>';
+  }else{
+    var w=BYID[it.id];if(!w){T.items.splice(T.i,1);T.total--;return renderTrainer();}
+    if(it.type!=='type'&&!it.opts){
+      var f=it.type==='en-ru'?'ru':'en';
+      it.opts=shuffle([{t:w[f],c:true}].concat(distract(w,f,3).map(function(x){return {t:x,c:false};})));
+    }
+    if(it.type==='en-ru'){prompt='Выбери перевод';main='<div class="word">'+esc(w.en)+'</div>'+(w.ipa?'<div class="ipa">'+esc(w.ipa)+'</div>':'')+speakBtn(w.en);}
+    else if(it.type==='ru-en'){prompt='Как это по-английски?';main='<div class="word">'+esc(w.ru)+'</div>';}
+    else if(it.type==='listen'){prompt='Послушай и выбери слово';main=speakBtn(w.en,'big','Прослушать ещё раз')+'<div class="hint">Нажми, чтобы послушать снова</div>';}
+    else{prompt='Напиши по-английски';main='<div class="word">'+esc(w.ru)+'</div>';}
+    if(it.type==='type'){
+      ans='<form id="tTypeForm" class="type-row" autocomplete="off"><input class="field" id="tTypeInput" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Твой ответ" aria-label="Твой ответ"><button class="btn peach" type="submit" id="tTypeBtn">Проверить</button></form><div class="hint" id="tHint" style="text-align:center;margin-top:12px"><button type="button" class="chip sm" data-act="tHint">Подсказка</button></div>';
+    }else{
+      ans='<div class="t-opts">'+it.opts.map(function(o,i){return '<button type="button" class="opt" data-act="tOpt" data-i="'+i+'"><span class="n">'+(i+1)+'</span><span>'+esc(o.t)+'</span></button>';}).join('')+'</div>';
+    }
+  }
+  b.innerHTML=head+'<div class="q-prompt">'+prompt+'</div><div class="q-main">'+main+'</div>'+ans+'<div id="tFb"></div>';
+  T.answered=false;
+  if(it.kind==='w'&&it.type==='listen'){speak(BYID[it.id].en);}
+  if(it.type==='type'){var inp=$('#tTypeInput');if(inp)inp.focus();}
+}
+function startTrainer(){
+  var cfg=T.cfg,items;
+  if(cfg.mode==='grammar'){
+    var idx=GRAMMAR.map(function(g,i){return i;}),seq=[];
+    while(seq.length<cfg.size)seq=seq.concat(shuffle(idx));
+    items=seq.slice(0,cfg.size).map(function(i){return {kind:'g',gi:i,type:'g'};});
+  }else{
+    var ids=pickIds(cfg);
+    if(!ids.length){toast('Нет слов под эти условия');return;}
+    items=ids.map(function(id){return {kind:'w',id:id,type:cfg.mode==='mix'?pick(['en-ru','ru-en','type','listen']):cfg.mode};});
+  }
+  store.trainer={size:cfg.size,mode:cfg.mode,theme:cfg.theme,level:cfg.level,source:cfg.source};save();
+  T.items=items;T.total=items.length;T.i=0;T.ok=0;T.wrong=[];T.stage='run';T.answered=false;T.flipped=false;T.t0=Date.now();
+  if(cfg.mode==='cards')T.queue=items.map(function(x){return x.id;});
+  renderTrainer();
+}
+function metricFor(type){return type==='listen'?'listen':type==='g'?'gram':(type==='cards'?'cards':'quiz');}
+function rewardFor(it,ok){
+  var m=ok?1:0.2;
+  if(it.kind==='g'){addXp('grammar',0.6*m);track('gram',14);return;}
+  if(it.type==='cards'){addXp('vocab',0.25*m);track('cards',7);}
+  else if(it.type==='listen'){addXp('listening',0.5*m);addXp('vocab',0.15*m);track('listen',12);}
+  else if(it.type==='type'){addXp('vocab',0.4*m);track('quiz',16);}
+  else{addXp('vocab',0.3*m);track('quiz',10);}
+}
+function tFeedback(ok,it,shown){
+  var last=T.i>=T.total-1,html;
+  if(it.kind==='g'){
+    var g=GRAMMAR[it.gi];
+    html='<div class="fb'+(ok?'':' bad')+'"><b>'+(ok?'Верно.':'Не совсем.')+'</b> '+(ok?'':'Правильно: <b>'+esc(g[1][g[2]])+'</b>. ')+'<small>'+esc(g[3])+'</small></div>';
+  }else{
+    var w=BYID[it.id];
+    html='<div class="fb'+(ok?'':' bad')+'"><b>'+(ok?'Верно.':'Не совсем.')+'</b> '+(ok?esc(w.en)+' — '+esc(w.ru):'Правильно: <b>'+esc(shown||w.en)+'</b> — '+esc(w.ru))+(w.ex?'<small>'+esc(w.ex)+'<br>'+esc(w.exRu)+'</small>':'')+'</div>';
+  }
+  $('#tFb').innerHTML=html+'<div class="actions">'+(it.kind==='w'?speakBtn(BYID[it.id].en,'','Озвучить слово'):'')+'<button class="btn peach" id="tNext" data-act="tNext">'+(last?'Результат':'Дальше')+'</button></div>';
+  var nb=$('#tNext');if(nb)nb.focus();
+}
+function tFinishAnswer(ok,it,shown){
+  T.answered=true;
+  if(ok)T.ok++;else T.wrong.push(it);
+  if(it.kind==='w')gradeWord(it.id,ok);
+  rewardFor(it,ok);save();sfx(ok);
+  tFeedback(ok,it,shown);
+}
+function tChoose(i){
+  if(!T||T.stage!=='run'||T.answered||T.cfg.mode==='cards')return;
+  var it=T.items[T.i];if(!it||!it.opts||!it.opts[i])return;
+  $$('#trainerBody .opt').forEach(function(b,k){b.disabled=true;if(it.opts[k].c)b.classList.add('right');else if(k===i)b.classList.add('wrong');});
+  tFinishAnswer(!!it.opts[i].c,it);
+}
+function tCheckTyped(){
+  if(!T||T.answered)return;
+  var inp=$('#tTypeInput');if(!inp||!inp.value.trim())return;
+  var it=T.items[T.i],w=BYID[it.id];if(!w)return;
+  var ok=norm(inp.value)===norm(w.en);
+  inp.disabled=true;$('#tTypeBtn').disabled=true;var h=$('#tHint');if(h)h.innerHTML='';
+  tFinishAnswer(ok,it);
+}
+function tHint(){
+  var it=T.items[T.i],w=it&&BYID[it.id];if(!w||T.answered)return;
+  var h=$('#tHint');if(!h)return;
+  h.textContent='Подсказка: '+w.en.split(' ').map(function(p){return p.charAt(0)+' '+p.slice(1).replace(/./g,'_').split('').join(' ');}).join('   ');
+  var inp=$('#tTypeInput');if(inp)inp.focus();
+}
+function tNext(){if(!T||!T.answered)return;T.i++;if(T.i>=T.total)T.stage='done';renderTrainer();}
+
+/* карточки */
+function cardFaces(w){
+  var meta='<div class="meta"><span>'+esc(w.theme)+'</span><span>'+w.level+'</span></div>';
+  var en='<div class="word">'+esc(w.en)+'</div>'+(w.ipa?'<div class="ipa">'+esc(w.ipa)+'</div>':'')+speakBtn(w.en);
+  var ex=w.ex?'<div class="ex" style="max-width:40ch">'+esc(w.ex)+'</div>'+(w.exRu?'<div class="muted">'+esc(w.exRu)+'</div>':''):'';
+  return '<div class="face">'+meta+en+'<div class="hint">Нажми на карточку, чтобы увидеть перевод</div></div><div class="face back">'+meta+'<div class="word">'+esc(w.ru)+'</div><div class="word sm">'+esc(w.en)+'</div>'+ex+'</div>';
+}
+function renderCardRun(){
+  var b=$('#trainerBody');
+  if(!T.queue.length){T.stage='done';T.total=T.items.length;return renderTrainer();}
+  var w=BYID[T.queue[0]];if(!w){T.queue.shift();return renderCardRun();}
+  var doneN=T.total-T.queue.length;
+  b.innerHTML='<div class="t-head"><span>'+Math.min(doneN+1,T.total)+' из '+T.total+'</span><div class="meter"><i style="width:'+Math.round(doneN/T.total*100)+'%"></i></div></div>'+
+   '<div class="stage"><div class="flip'+(T.flipped?' is-flipped':'')+'" data-act="tFlip" tabindex="0" role="button" aria-label="Перевернуть карточку">'+cardFaces(w)+'</div></div>'+
+   '<div class="actions" id="cardAct">'+cardActions()+'</div><p class="hint" style="text-align:center;margin-top:14px">пробел — перевернуть · ← не помню · → помню · S — озвучить</p>';
+  if(!T.flipped&&false)speak(w.en);
+}
+function cardActions(){return T.flipped?'<button class="btn bad" data-act="tAgain">Не помню</button><button class="btn peach" data-act="tKnow">Помню</button>':'<button class="btn peach" data-act="tFlip">Показать ответ</button>';}
+function tFlip(){
+  if(!T||T.cfg.mode!=='cards'||T.flipped||!T.queue.length)return;
+  T.flipped=true;var f=$('#trainerBody .flip');if(f)f.classList.add('is-flipped');
+  var a=$('#cardAct');if(a)a.innerHTML=cardActions();
+}
+function tCard(ok){
+  if(!T||T.cfg.mode!=='cards'||!T.flipped||!T.queue.length)return;
+  var id=T.queue.shift();
+  gradeWord(id,ok);rewardFor({kind:'w',type:'cards'},ok);save();sfx(ok);
+  if(ok)T.ok++;else{T.wrong.push({kind:'w',id:id});T.queue.splice(Math.min(3,T.queue.length),0,id);}
+  T.flipped=false;renderCardRun();
+}
+
+/* ==========================================================
+   СОБЫТИЯ
+   ========================================================== */
+var H={
+  speak:function(el){speak(el.dataset.text);},
+  mclose:function(){closeModal();},
+  tclose:function(){closeTrainer();},
+  info:function(){$('#infoPop').classList.toggle('hidden');},
+  dictInfo:function(){$('#dInfo').classList.toggle('hidden');},
+  sceneOpt:function(el){answerScene(parseInt(el.dataset.i,10));},
+  sceneNext:function(){pickScene();$('#scene').innerHTML=sceneHTML();},
+  quizOpen:function(){openQuiz();},
+  qzOpt:function(el){quizAnswer(parseInt(el.dataset.i,10));},
+  qzSkip:function(){PQ.answers.push({choice:null,ok:false});PQ.i++;renderQuizModal();},
+  shareCopy:function(){copyText(shareText());},
+  shareSvg:function(){
+    var cs=getComputedStyle(document.documentElement);
+    var svg=radar({now:svals(),pct:true}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/var\((--[\w-]+)\)/g,function(m,v){return cs.getPropertyValue(v).trim();});
+    svg=svg.replace(/(<svg[^>]*>)/,'$1<rect x="-30" y="-20" width="480" height="380" fill="'+cs.getPropertyValue('--bg').trim()+'"/>').replace('viewBox="0 0 420 340"','viewBox="-30 -20 480 380"');
+    download('suli-english-skills.svg',svg,'image/svg+xml');
+  },
+  setTempo:function(el){store.profile.tempo=parseInt(el.dataset.v,10);store.flags.tempoChosen=true;save();if(modal.open)closeModal();else renderView(false);toast('Темп: '+tempoLabel(store.profile.tempo).toLowerCase()+' в день');},
+  tempoOpen:function(){tempoModal();},
+  taskTick:function(el){var k=dayKey(0),m=store.manual[k]||(store.manual[k]={});m[el.dataset.id]=!m[el.dataset.id];save();renderView(false);},
+  taskGo:function(el){
+    var g=el.dataset.go;
+    if(g==='cards')openTrainer({mode:'cards',source:'smart'});
+    else if(g==='quiz')openTrainer({mode:'mix'});
+    else if(g==='listen')openTrainer({mode:'listen'});
+    else if(g==='gram')openTrainer({mode:'grammar'});
+    else if(g==='scene')go('home');
+    else go('practice');
+  },
+  months:function(el){SKP.months=parseInt(el.dataset.v,10);renderView(false);},
+  planTog:function(el){store.plan[el.dataset.k]=!store.plan[el.dataset.k];save();renderView(false);},
+  progTog:function(el){SKP.open[el.dataset.k]=!SKP.open[el.dataset.k];renderView(false);},
+  fcFocus:function(el){SKP.focus=el.dataset.k;renderView(false);window.scrollTo(0,0);},
+  dTab:function(el){ds.tab=el.dataset.v;ds.open=null;renderView(false);},
+  dLevel:function(el){ds.level=el.dataset.v;renderView(false);},
+  dictMore:function(){appendRows();},
+  row:function(el){
+    var id=el.dataset.id,row=el.closest('.row');
+    $$('.row.open').forEach(function(r){if(r!==row)r.classList.remove('open');});
+    ds.open=ds.open===id?null:id;row.classList.toggle('open',ds.open===id);
+    el.setAttribute('aria-expanded',ds.open===id);
+  },
+  workTog:function(el){var id=el.dataset.id;setWork(id,!peek(id).work);save();var t=$('.dtab[data-v="mine"] b');if(t)t.textContent=workCount();renderDictList();},
+  wAdd:function(){wordModal();},
+  wEdit:function(el){wordModal(el.dataset.id);},
+  wDel:function(el){deleteWord(el.dataset.id);},
+  findEx:function(el){
+    var id=el.dataset.id,w=BYID[id];
+    if(!w||w.ex||EX_BUSY[id])return;          /* защита от повторных кликов */
+    EX_BUSY[id]=true;el.disabled=true;el.textContent='Ищу…';
+    var word=String(w.en).trim().split(/\s+/)[0].toLowerCase().replace(/[^a-z'’-]/g,'');
+    var fallback='I need to remember the word "'+w.en+'" in context.';
+    var ctl=typeof AbortController!=='undefined'?new AbortController():null;
+    var tm=setTimeout(function(){if(ctl)ctl.abort();},4000);
+    var finish=function(ex,src){
+      clearTimeout(tm);delete EX_BUSY[id];
+      EXC[id]={ex:ex,src:src};saveExCache();     /* отдельный ключ, store не трогаем */
+      var cur=BYID[id];if(cur&&!cur.ex)cur.ex=ex;
+      ds.open=id;
+      var row=$$('.row').filter(function(r){return r.dataset.id===id;})[0];
+      if(row&&cur)row.outerHTML=rowHTML(cur);
+      if(src==='fallback')toast('Пример-шаблон (из словаря не найден)');
+    };
+    if(!word){finish(fallback,'fallback');return;}
+    fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),ctl?{signal:ctl.signal}:{})
+      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();})
+      .then(function(data){
+        var ex='';
+        (Array.isArray(data)?data:[]).some(function(e){
+          return (e.meanings||[]).some(function(m){
+            return (m.definitions||[]).some(function(d){if(d&&d.example){ex=String(d.example).trim();return !!ex;}return false;});
+          });
+        });
+        if(ex)finish(ex,'api');else finish(fallback,'fallback');
+      })
+      .catch(function(){finish(fallback,'fallback');});
+  },
+  ieOpen:function(){ieModal();},
+  exp:function(el){
+    var arr=(el.dataset.w==='all'?WORDS:WORDS.filter(function(w){return w.src==='own'||w.src==='imp';})).map(wordOut);
+    if(el.dataset.f==='csv')download('suli-dictionary-'+el.dataset.w+'.csv',toCSV(arr),'text/csv;charset=utf-8');
+    else download('suli-dictionary-'+el.dataset.w+'.json',JSON.stringify(arr,null,1),'application/json');
+  },
+  impClear:function(){
+    if(!confirm('Удалить все свои и импортированные слова? Встроенный набор останется.'))return;
+    store.words.forEach(function(w){delete store.progress[w.id];});store.words=[];save();buildWords();closeModal();toast('Слова удалены');
+  },
+  trainOpen:function(el){
+    var src=el&&el.dataset.src;
+    if(src==='work'&&!workIds().length)src='smart';
+    openTrainer(src?{source:src}:null);
+  },
+  tSet:function(el){var k=el.dataset.k,v=el.dataset.v;T.cfg[k]=(k==='size')?parseInt(v,10):v;renderTrainer();},
+  tStart:function(){startTrainer();},
+  tOpt:function(el){tChoose(parseInt(el.dataset.i,10));},
+  tHint:function(){tHint();},
+  tNext:function(){tNext();},
+  tFlip:function(){tFlip();},
+  tAgain:function(){tCard(false);},
+  tKnow:function(){tCard(true);},
+  tAgainSession:function(){startTrainer();},
+  tSetup:function(){T.stage='setup';renderTrainer();},
+  mvLvl:function(el){PR.lvl=el.dataset.v;renderView(false);},
+  mvOpen:function(el){openMovie(el.dataset.id);},
+  mlCheck:function(el){checkLine(parseInt(el.dataset.i,10));},
+  mvSave:function(){var n=$('#mvNote').value.trim();if(n)store.movies.notes[MV[0]]=n;else delete store.movies.notes[MV[0]];save();toast('Заметка сохранена');},
+  mvFileDel:function(){var id=MV[0];delete store.movies.files[id];save();idbDel(id).catch(function(){});if(mvUrl){URL.revokeObjectURL(mvUrl);mvUrl=null;}renderMovie();},
+  shOpen:function(el){openShadow(el.dataset.id);},
+  shFirst:function(){openShadow(SHADOW[0][0]);},
+  shAgain:function(el){openShadow(el.dataset.id);},
+  shPlay:function(){shPlay();},
+  shNext:function(){shNext();},
+  shRate:function(el){if(SH){SH.rate=parseFloat(el.dataset.v);$$('[data-act="shRate"]').forEach(function(b){b.setAttribute('aria-pressed',b===el);});}},
+  shTr:function(){if(SH){SH.tr=!SH.tr;renderShadow();}},
+  profEdit:function(){profModal();},
+  soundTog:function(el){store.profile.sound=!store.profile.sound;save();el.setAttribute('aria-checked',store.profile.sound);if(store.profile.sound)sfx(true);},
+  histOpen:function(){histModal();},
+  reportOpen:function(){reportModal();},
+  firstOpen:function(){firstModal();},
+  resetOpen:function(){resetModal();},
+  resetProgress:function(){
+    if(!confirm('Сбросить прогресс, навыки и историю? Свои слова останутся.'))return;
+    var keep=store.words;var p=store.profile,f=defaults();
+    store.progress={};store.xp={};store.xpLog={};store.days={};store.manual={};store.scenes=f.scenes;store.quiz=f.quiz;store.skillBase=f.skillBase;store.flags=f.flags;store.shadow=f.shadow;store.movies.lines={};store.words=keep;
+    save();closeModal();toast('Прогресс сброшен');
+  },
+  resetAll:function(){
+    if(!confirm('Удалить вообще всё, включая свои слова и настройки?'))return;
+    store=defaults();save();buildWords();SC.cur=null;closeModal();toast('Всё очищено');
+  },
+  bkExport:function(){download('suli-english-backup-'+dayKey(0)+'.json',JSON.stringify(store,null,1),'application/json');},
+  bkImport:function(){$('#bkFile').click();}
+};
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var fn=H[el.dataset.act];
+  if(fn){if(el.tagName==='A'&&el.dataset.act==='mclose'){fn(el,e);return;}fn(el,e);}
+});
+document.addEventListener('input',function(e){
+  if(e.target.id==='dSearch'){clearTimeout(searchTimer);var v=e.target.value;searchTimer=setTimeout(function(){ds.q=v;renderDictList();},140);}
+});
+document.addEventListener('change',function(e){
+  var t=e.target;
+  if(t.id==='dSet'){ds.set=t.value;renderDictList();}
+  else if(t.id==='fTheme'){$('#fNew').classList.toggle('hidden',t.value!=='__new');}
+  else if(t.id==='tTheme'){T.cfg.theme=t.value;renderTrainer();}
+  else if(t.id==='tLevel'){T.cfg.level=t.value;renderTrainer();}
+  else if(t.id==='ieFile'&&t.files[0]){handleImportFile(t.files[0]);}
+  else if(t.id==='mvFile'&&t.files[0]){
+    var f=t.files[0],id=MV[0];
+    idbPut(id,f).then(function(){store.movies.files[id]={name:f.name,type:f.type};save();renderMovie();loadMovieFile(id);toast('Файл привязан');}).catch(function(){toast('Не удалось сохранить файл в браузере');});
+  }
+  else if(t.id==='bkFile'&&t.files[0]){
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var o=JSON.parse(r.result);if(!o||typeof o!=='object'||!o.profile)throw new Error('bad');
+        var d=defaults();Object.keys(d).forEach(function(k){if(o[k]===undefined)return;if(d[k]&&typeof d[k]==='object'&&!Array.isArray(d[k]))d[k]=Object.assign(d[k],o[k]);else d[k]=o[k];});
+        store=d;save();buildWords();SC.cur=null;renderView(false);toast('Резервная копия загружена');
+      }catch(err){toast('Не удалось прочитать файл');}
+      t.value='';
+    };
+    r.readAsText(t.files[0]);
+  }
+});
+document.addEventListener('submit',function(e){
+  var id=e.target.id;
+  if(id==='tTypeForm'){e.preventDefault();tCheckTyped();}
+  else if(id==='wordForm'){e.preventDefault();submitWord(e.target);}
+  else if(id==='profForm'){
+    e.preventDefault();var f=e.target.elements;
+    store.profile.nick=(f.nick.value||'').trim()||'Гость';store.profile.email=(f.email.value||'').trim();save();closeModal();toast('Профиль сохранён');
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target;
+  if(t&&t.closest&&t.closest('input,textarea,select'))return;
+  if(trDlg.open&&T&&T.stage==='run'){
+    var inBtn=t&&t.closest&&t.closest('button,a');
+    if(T.cfg.mode==='cards'){
+      if((e.key===' '||e.key==='Enter')&&!inBtn){e.preventDefault();tFlip();}
+      else if(T.flipped&&(e.key==='ArrowLeft'||e.key==='1'))tCard(false);
+      else if(T.flipped&&(e.key==='ArrowRight'||e.key==='2'))tCard(true);
+      else if((e.key==='s'||e.key==='S'||e.key==='ы'||e.key==='Ы')&&T.queue.length){var w=BYID[T.queue[0]];if(w)speak(w.en);}
+    }else if(/^[1-4]$/.test(e.key)){tChoose(parseInt(e.key,10)-1);}
+  }
+});
+
+/* ==========================================================
+   СТАРТ
+   ========================================================== */
+renderView(false);
+})();
+</script>
+</body>
+</html>
